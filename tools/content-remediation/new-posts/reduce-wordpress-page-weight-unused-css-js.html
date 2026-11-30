@@ -1,0 +1,190 @@
+<!-- wp:paragraph -->
+<p>Most speed advice for WordPress starts with &ldquo;install a caching plugin&rdquo; or &ldquo;buy faster hosting&rdquo;. When I measured this blog, the biggest savings came from somewhere simpler: files that every page loaded even though no page used them, and one file that every page loaded twice. Removing them took an article from 130 KB of HTML to 79 KB, and from 8 CSS and JavaScript files to 2, without changing how anything looks.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>This article goes through what I found, the code that fixed each item, and a caching setup that was quietly working against the site.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Step 1: Measure before changing anything</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Pick one typical article, not the homepage. In Chrome or Edge, open DevTools (<kbd>F12</kbd>), go to the <strong>Network</strong> tab, tick <strong>Disable cache</strong> and reload. Filter by <strong>CSS</strong> and then by <strong>JS</strong> and write down every file and its size. For the HTML itself, a terminal gives a quick number:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>curl -s https://example.com/your-article/ | wc -c
+curl -s https://example.com/your-article/ | grep -o "rel=.stylesheet" | wc -l
+curl -s https://example.com/your-article/ | grep -o "&lt;script[^&gt;]*src=" | wc -l</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Then go through the list and ask of every file: what on this page needs it? That question found all four problems below.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">1. The same stylesheet, loaded twice</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The theme's main stylesheet was about 33 KB. It was loaded the normal way, as a linked file. But the theme's <code>functions.php</code> also contained a function labelled &ldquo;inlined critical CSS&rdquo; that read the same file and printed all of it into a <code>&lt;style&gt;</code> tag in the head of every page:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>function tbt_inject_critical_styles() {
+    $css_file = get_template_directory() . '/assets/css/topblogtech-premium.css';
+    echo '&lt;style id="tbt-critical-css"&gt;' . file_get_contents( $css_file ) . '&lt;/style&gt;';
+}
+add_action( 'wp_head', 'tbt_inject_critical_styles', 999 );</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Critical CSS is a real technique, but it means inlining only the few rules needed to draw the top of the page, not the entire stylesheet. Inlining all of it added about 33 KB to every HTML page, which browsers cannot cache between pages the way they cache a CSS file, and the browser still downloaded the linked file anyway. Deleting this function was the largest single saving.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">2. A form plugin's files on pages without a form</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A form plugin was installed for the contact page. Like many plugins, it added its CSS and JavaScript to every page of the site, and with them jQuery, jQuery Migrate and the Dashicons icon font. Not a single article contained a form.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Some plugins have a setting to load their files only where needed. This one did not, so I removed them on every page that does not contain the plugin's shortcode. The code lives in a small must-use plugin (a PHP file in <code>wp-content/mu-plugins/</code>), so a theme change cannot undo it:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>add_action( 'wp_enqueue_scripts', static function () {
+    $post     = get_post();
+    $has_form = is_singular() &amp;&amp; $post &amp;&amp; has_shortcode( $post-&gt;post_content, 'formlayer' );
+    if ( ! $has_form ) {
+        wp_dequeue_style( 'formlayer-frontend' );
+        wp_dequeue_script( 'formlayer-frontend' );
+        if ( ! is_admin_bar_showing() ) {
+            wp_dequeue_style( 'dashicons' );
+        }
+    }
+}, 100 );</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The handle names (<code>formlayer-frontend</code>) and the shortcode name are specific to that plugin. To find the names for your own plugins, look at the <code>id</code> attribute of each <code>&lt;link&gt;</code> and <code>&lt;script&gt;</code> tag in your page source: WordPress prints the handle followed by <code>-css</code> or <code>-js</code>. The priority of 100 makes sure this runs after the plugin has added its files. Dashicons is kept for logged-in users because the admin bar uses it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Once jQuery was no longer requested by the form plugin, nothing else on the front end asked for it, so it stopped loading as well. That is worth checking on your own site before you assume anything: if your theme or another plugin depends on jQuery, it will still load, which is correct.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">3. Emoji detection code</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>WordPress adds a small script and some CSS to every page so that emoji display on old browsers that cannot draw them. Current browsers on phones and computers display emoji themselves. Removing it is a few lines:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+remove_action( 'wp_print_styles', 'print_emoji_styles' );
+add_action( 'wp_enqueue_scripts', static function () {
+    wp_dequeue_style( 'wp-emoji-styles' );
+}, 100 );</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>This is a small saving on its own, but it is one request and one inline script fewer on every page view, for no visible change.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">4. A 323 KB logo shown at 66 pixels high</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The header logo was a PNG of 323 KB, displayed at 66 pixels high. It was the heaviest file on most pages. I exported it at twice the displayed size (so it stays sharp on high-density phone screens) as WebP, which came to 7.4 KB, and kept a small PNG as a fallback:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>&lt;picture&gt;
+  &lt;source type="image/webp" srcset="/wp-content/uploads/logo-132h.webp"&gt;
+  &lt;img src="/wp-content/uploads/logo-132h.png" alt="Site name"
+       width="223" height="132" fetchpriority="high" decoding="async"&gt;
+&lt;/picture&gt;</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The <code>width</code> and <code>height</code> attributes matter as much as the file size: they let the browser reserve the space before the image arrives, so the page does not jump when it loads. That jump is what Google's <a href="https://web.dev/articles/cls" target="_blank" rel="nofollow noopener">Cumulative Layout Shift</a> metric measures. <code>fetchpriority="high"</code> is only for an image at the top of the page; the footer copy of the logo uses <code>loading="lazy"</code> instead.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">The caching settings that worked against the site</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>While checking file URLs, I found two caching problems that had nothing to do with size but affected every returning visitor.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Version numbers were removed from CSS and JavaScript URLs.</strong> A snippet in the theme stripped the <code>?ver=</code> part from every file URL, a common &ldquo;security&rdquo; tip meant to hide plugin versions. At the same time, the server told browsers to keep CSS and JavaScript for a year. Without a version in the URL, a browser that has cached the stylesheet has no reason to fetch it again, so after a design change returning visitors could keep seeing the old styles. The theme also set the stylesheet's version to <code>time()</code>, the current second, which would have produced a new URL on every request and defeated caching entirely, had the version not been stripped anyway. I removed the stripping snippet and set the version to the file's modification time, so the URL changes only when the file does:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>$css = 'assets/css/topblogtech-premium.css';
+wp_enqueue_style(
+    'topblogtech-premium-style',
+    get_parent_theme_file_uri( $css ),
+    array(),
+    (string) filemtime( get_parent_theme_file_path( $css ) )
+);</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p><strong>HTML pages were cached by browsers for a month.</strong> The <code>.htaccess</code> file had <code>ExpiresDefault "access plus 1 month"</code>, and no exception for HTML, so the rule applied to the pages themselves. A reader who had visited an article could be shown their stored copy for weeks after I had corrected it. HTML, feeds and sitemaps now revalidate on every visit, while CSS, JavaScript, fonts and images keep their long cache times:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>&lt;IfModule mod_expires.c&gt;
+    ExpiresActive on
+    ExpiresDefault "access plus 1 month"
+    ExpiresByType text/html "access plus 0 seconds"
+    ExpiresByType application/xml "access plus 0 seconds"
+    ExpiresByType application/rss+xml "access plus 0 seconds"
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+&lt;/IfModule&gt;</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">The result</h2>
+<!-- /wp:heading -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Measured on one article</th><th>Before</th><th>After</th></tr></thead><tbody><tr><td>HTML size</td><td>130 KB</td><td>79 KB</td></tr><tr><td>CSS and JavaScript files</td><td>8</td><td>2</td></tr><tr><td>Header logo</td><td>323 KB PNG</td><td>7.4 KB WebP</td></tr><tr><td>Browser cache for HTML</td><td>1 month</td><td>Revalidated every visit</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>The two files left are the theme stylesheet and the Google Analytics tag. On the live site Cloudflare also adds a small script of its own that decodes email addresses it hides from spam bots. Every one of these is now there for a reason.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Before you copy any of this</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list">
+<li>Make one change at a time, then check the pages that could depend on it: a page with a form after removing form assets, the logged-in view after removing Dashicons.</li>
+<li>Purge your page cache and CDN cache after each change, or you will be testing the old page.</li>
+<li>Look at the browser console for errors such as <code>jQuery is not defined</code>, which means something still needed a file you removed.</li>
+<li>Put the code in a must-use plugin or a child theme, not in a parent theme that an update can overwrite.</li>
+</ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>For the server side of speed, see <a href="https://topblogtech.com/best-web-hosting-wordpress-speed-tests-comparison/">how hosting affects TTFB</a>, and for the broader list of checks, the <a href="https://topblogtech.com/technical-seo-checklist-pass-core-web-vitals/">technical SEO and Core Web Vitals checklist</a>. All of the fixes above were part of <a href="https://topblogtech.com/adsense-readiness-audit-case-study/">the audit I ran on this blog before applying for AdSense</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>How this was done: I made these fixes with the help of an AI coding assistant, which measured the pages and drafted this write-up from the actual code and results. I reviewed and published it.</em></p>
+<!-- /wp:paragraph -->

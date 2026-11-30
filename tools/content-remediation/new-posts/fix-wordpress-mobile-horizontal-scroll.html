@@ -1,0 +1,143 @@
+<!-- wp:paragraph -->
+<p>On a phone, every page of this blog could be dragged a little to the left, revealing an empty strip on the right. It is a small thing, but it makes a site feel broken: text shifts when you scroll with your thumb, and pinch-zoom starts slightly zoomed out. When I measured it on a 390-pixel-wide screen (the width of many current iPhones), the pages were 559 to 570 pixels wide.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The cause turned out to be two ordinary pieces of the layout. This guide shows how I found them in a couple of minutes, the CSS that fixed them, and the common &ldquo;fix&rdquo; I deliberately did not use.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Step 1: Confirm the page is wider than the screen</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Open the page in Chrome or Edge on a computer, press <kbd>F12</kbd> to open DevTools, and switch on the device toolbar (the phone icon, or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>). Choose a phone preset or type a width of 390. Then run this in the Console tab:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>document.documentElement.scrollWidth + ' / ' + document.documentElement.clientWidth</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The first number is how wide the page really is, the second is how wide the screen is. They should be equal. On this site the first number was between 559 and 570 on every page, against a screen width of 390.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Step 2: List the elements that stick out</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Scrolling through the page looking for the culprit is slow. This snippet prints every element whose right edge goes past the screen, with how far it reaches:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>const w = document.documentElement.clientWidth;
+[...document.querySelectorAll('body *')]
+  .filter(el =&gt; el.getBoundingClientRect().right &gt; w + 1)
+  .forEach(el =&gt; console.log(Math.round(el.getBoundingClientRect().right), el));</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The list includes parents of the real culprit, because a container that holds a wide element is usually wide too. Look for the deepest element, the one whose children do not appear in the list, and hover over it in the console to highlight it on the page. On this site the list pointed at two things:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list">
+<li><strong>The footer's bottom bar</strong>, a single flex row holding the copyright line and a row of links (Privacy Policy, Terms, Affiliate Disclosure, Editorial Policy and so on). On a phone the links could not fit, and nothing allowed them to wrap onto a second line. Because the footer is on every page, every page was affected.</li>
+<li><strong>Comparison tables inside articles.</strong> A table with five columns of product names and prices cannot shrink to 390 pixels, so it pushed the article column wider than the screen.</li>
+</ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Step 3: Fix the footer row</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Flex rows do not wrap unless you ask them to. Two lines fixed it:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>.tbt-footer-bottom-links { flex-wrap: wrap; row-gap: 6px; }
+.tbt-footer-bottom-inner &gt; * { min-width: 0; max-width: 100%; }
+
+@media (max-width: 600px) {
+  .tbt-footer-bottom-inner { justify-content: center; text-align: center; }
+  .tbt-footer-bottom-links { justify-content: center; }
+}</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The class names are from this site's theme; yours will differ, which is why Step 2 matters. The <code>min-width: 0</code> line is the one people miss. A flex item's default minimum width is the width of its content, so even with wrapping switched on, a long unbroken line of text inside a flex item can refuse to shrink. Setting <code>min-width: 0</code> lets the item become narrower than its content so the text can wrap. MDN explains this in its guide to <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_flexible_box_layout/Controlling_ratios_of_flex_items_along_the_main_axis" target="_blank" rel="nofollow noopener">sizing flex items</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Step 4: Let wide tables scroll inside their own box</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A table with many columns should not be squeezed until each cell shows one word per line. The better pattern is to keep the table at a readable width and let only the table scroll sideways, while the rest of the page stays still:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>.wp-block-post-content .wp-block-table,
+.wp-block-post-content figure:has(&gt; table) {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+@media (max-width: 782px) {
+  .wp-block-post-content table { display: block; max-width: 100%; overflow-x: auto; }
+  .wp-block-post-content table th,
+  .wp-block-post-content table td { min-width: 120px; }
+}</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The WordPress table block already wraps tables in a <code>&lt;figure class="wp-block-table"&gt;</code>, so the first rule covers tables made in the block editor. The second rule catches tables pasted as raw HTML without that wrapper. The <code>min-width</code> on cells keeps columns readable; the reader swipes the table, not the page.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">The fix I did not use: overflow-x: hidden on body</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The most common answer online is to add <code>body { overflow-x: hidden; }</code>. It does stop the page from scrolling sideways, but it does so by cutting off whatever sticks out. Footer links past the edge become unreachable, and the right-hand columns of a table simply disappear, which is worse than a page that scrolls. Setting overflow on an ancestor can also stop <code>position: sticky</code> elements, such as a sticky header or table of contents, from working. It hides the symptom and keeps the bug.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Other common causes to check</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>These did not apply to this site, but they are what the Step 2 snippet usually finds elsewhere:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list">
+<li><strong>Long URLs or words</strong> in text. Fix with <code>overflow-wrap: anywhere;</code> on the content area.</li>
+<li><strong>Code blocks.</strong> Give <code>pre</code> elements <code>overflow-x: auto;</code> so long lines scroll inside the block.</li>
+<li><strong>Images, videos and embeds</strong> with a fixed width. <code>max-width: 100%; height: auto;</code> on <code>img</code>, and a responsive wrapper for iframes.</li>
+<li><strong>Elements set to <code>width: 100vw</code>.</strong> On desktop browsers with a visible scrollbar, 100vw is wider than the page by the width of the scrollbar.</li>
+<li><strong>Negative margins</strong> on full-width sections or rows of cards.</li>
+</ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">How I checked the result</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>One page is not enough, because different templates break in different ways. I rendered all 35 URLs on the site (every article, page and the homepage) at three widths, 390, 820 and 1366 pixels, and compared <code>scrollWidth</code> with <code>clientWidth</code> on each. Before the fix, every page failed at 390 pixels. After it, all 105 renders showed zero horizontal overflow, and on a 390-pixel screen the pages are now exactly 390 pixels wide.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Google Search Console used to have a Mobile Usability report for this, but Google retired it in December 2023, along with the Mobile-Friendly Test. Checking in DevTools, or with <a href="https://developer.chrome.com/docs/lighthouse/overview" target="_blank" rel="nofollow noopener">Lighthouse</a>, is now the practical way to test.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>This was one of the problems listed in <a href="https://topblogtech.com/adsense-readiness-audit-case-study/">what I fixed on this blog before applying for AdSense</a>. For other page-experience checks, see the <a href="https://topblogtech.com/technical-seo-checklist-pass-core-web-vitals/">technical SEO and Core Web Vitals checklist</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>How this was done: I made these fixes with the help of an AI coding assistant, which ran the measurements across the site and drafted this write-up from the real results. I reviewed and published it.</em></p>
+<!-- /wp:paragraph -->

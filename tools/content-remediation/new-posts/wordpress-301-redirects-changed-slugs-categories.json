@@ -1,0 +1,10 @@
+{
+    "slug": "wordpress-301-redirects-changed-slugs-categories",
+    "title": "Changed WordPress Slugs or Merged Categories? How I Redirected 28 Old URLs Without Breaking Links",
+    "excerpt": "I renamed nine article URLs, merged eleven categories and found seven internal links to pages that never existed. The .htaccess rules, the PHP fallback, and the checks that confirm every old URL lands in one hop.",
+    "category": "blogging",
+    "image": "tbt-wordpress-301-redirects.jpg",
+    "image_alt": "Title card: Redirect changed WordPress slugs and categories with 301s",
+    "content_file": "wordpress-301-redirects-changed-slugs-categories.html",
+    "tags": []
+}

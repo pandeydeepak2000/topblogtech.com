@@ -1,0 +1,169 @@
+<!-- wp:paragraph -->
+<p>Changing a URL in WordPress takes two seconds: edit the slug, press Update. What it leaves behind takes longer to notice. Every link to the old address, from your own articles, from other sites, from Google's index and from readers' bookmarks, now leads to a 404 page. While cleaning up this blog I changed or retired 28 URLs at once, and this is how I made sure every one of them still leads somewhere useful.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">What needed redirecting</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list">
+<li><strong>9 article slugs with a year in them.</strong> Addresses like <code>/best-passive-income-ideas-2024/</code> look out of date the moment the year changes, even when the article is updated. I renamed them, for example to <code>/best-passive-income-ideas-modern/</code>.</li>
+<li><strong>11 categories merged into broader ones.</strong> The blog had a category for almost every topic, several holding one or two posts. Categories such as <code>ai-tools</code>, <code>technology</code> and <code>tech-reviews</code> became one <code>tech-ai</code> category.</li>
+<li><strong>7 internal links to pages that never existed.</strong> Some articles linked to slightly different slugs than the ones the target articles were published under, such as <code>/highest-cpc-niches-for-google-adsense/</code> instead of <code>/top-highest-cpc-niches-google-adsense-blogging/</code>. Those links had returned 404 since the day they were published.</li>
+<li><strong>The default &ldquo;Sample Page&rdquo;</strong>, which I deleted, redirected to the homepage.</li>
+</ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>WordPress does try to help: when a post's slug changes, it remembers the old one and redirects it. But that only covers posts whose slug was changed in the editor. It does not cover deleted categories, slugs that never existed, or changes made directly in the database. I wanted one explicit list I could read and test.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Rule 1: Redirect to the closest match, not the homepage</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Each old URL should go to the page that replaced it: the renamed article, or the category its posts moved into. Sending everything to the homepage is tempting because it is one rule, but Google treats a redirect to an unrelated page much like a 404, and a reader who clicked a link about passive income does not want to start over on the homepage. Google's guide to <a href="https://developers.google.com/search/docs/crawling-indexing/301-redirects" target="_blank" rel="nofollow noopener">redirects and Google Search</a> explains how permanent redirects pass a page's signals to the new URL. The only exception on this site was the empty Sample Page, which had no closer match.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Rule 2: Put the redirects in .htaccess, above WordPress</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>On Apache or LiteSpeed hosting (most cPanel hosts), the fastest place for redirects is <code>.htaccess</code>, because the server answers before WordPress even loads. One line per URL:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>&lt;IfModule mod_rewrite.c&gt;
+RewriteEngine On
+RewriteBase /
+
+# Renamed articles
+RewriteRule ^best-passive-income-ideas-2024/?$ https://topblogtech.com/best-passive-income-ideas-modern/ [R=301,L]
+
+# Internal links that pointed to slugs that never existed
+RewriteRule ^highest-cpc-niches-for-google-adsense/?$ https://topblogtech.com/top-highest-cpc-niches-google-adsense-blogging/ [R=301,L]
+
+# Merged categories
+RewriteRule ^category/ai-tools/?$ https://topblogtech.com/category/tech-ai/ [R=301,L]
+RewriteRule ^category/technology/?$ https://topblogtech.com/category/tech-ai/ [R=301,L]
+
+# Deleted default page
+RewriteRule ^sample-page/?$ https://topblogtech.com/ [R=301,L]
+&lt;/IfModule&gt;</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Three details in these lines matter:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list">
+<li><strong>Keep them outside the <code># BEGIN WordPress</code> &hellip; <code># END WordPress</code> block.</strong> WordPress rewrites everything between those markers when you save permalink settings, and your rules would vanish. Place them above it.</li>
+<li><strong><code>/?$</code></strong> matches the URL with and without the trailing slash, and the <code>^</code> and <code>$</code> stop a rule from also catching longer URLs that happen to start the same way.</li>
+<li><strong>Use the full <code>https://</code> address as the target.</strong> My first version used relative targets such as <code>/best-passive-income-ideas-modern/</code>. Behind Cloudflare, the server often receives the request over plain HTTP, so Apache built the redirect as <code>http://&hellip;</code>, which then had to be redirected again to HTTPS. An absolute HTTPS target removes that extra hop.</li>
+</ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Rule 3: Keep a PHP fallback with the same list</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><code>.htaccess</code> rules do nothing if the site moves to an Nginx server, or if the file is ever replaced. So the same map also lives in a small must-use plugin, which only acts when WordPress is about to show a 404:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>function tbt_legacy_redirect_map() {
+    return array(
+        '/best-passive-income-ideas-2024/' =&gt; '/best-passive-income-ideas-modern/',
+        '/category/ai-tools/'              =&gt; '/category/tech-ai/',
+        '/sample-page/'                    =&gt; '/',
+        // ...one line per old URL
+    );
+}
+
+add_action( 'template_redirect', static function () {
+    if ( ! is_404() ) {
+        return;
+    }
+    $path = (string) wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ), PHP_URL_PATH );
+    $path = trailingslashit( '/' . ltrim( $path, '/' ) );
+    $map  = tbt_legacy_redirect_map();
+    if ( isset( $map[ $path ] ) ) {
+        wp_safe_redirect( home_url( $map[ $path ] ), 301 );
+        exit;
+    }
+}, 1 );</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Because it only runs on a 404, it can never override a real page. If you prefer not to write code, the free <a href="https://wordpress.org/plugins/redirection/" target="_blank" rel="nofollow noopener">Redirection</a> plugin does the same job with an interface and a log of 404s, which is also a good way to discover broken URLs you did not know about.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Rule 4: Fix the links themselves, too</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A redirect is a safety net for links you do not control. Links you do control should point straight at the final address. After adding the redirects I:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list">
+<li>Updated every internal link in the articles to the new URLs, including the 7 that had never worked.</li>
+<li>Checked the XML sitemap. It still listed 11 old category URLs that now redirected. A sitemap should only contain final addresses that return 200; after the categories were removed and the SEO plugin's sitemap cache was cleared, they disappeared.</li>
+</ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Check your menus and footer links as well. In a block theme they live in template parts rather than in post content, so a search through the articles alone will not find links there.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Rule 5: Test every old URL from outside</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>I put all the old addresses in a text file, one per line, and checked each with <code>curl</code>. <code>-I</code> asks only for the headers, <code>-L</code> follows the redirects, and the output shows each hop:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>while read -r u; do
+  echo "== $u"
+  curl -sIL "$u" | grep -iE "^(HTTP|location)"
+done &lt; old-urls.txt</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>For each URL you want to see one <code>301</code> with a <code>location</code> pointing to the final address, followed by a <code>200</code>. On this site, a request to an old HTTPS address now does exactly that:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>== https://topblogtech.com/how-to-start-a-tech-finance-blog-2024
+HTTP/1.1 301 Moved Permanently
+Location: https://topblogtech.com/how-to-start-a-tech-finance-blog-modern/
+HTTP/1.1 200 OK</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>A request to the old address over plain <code>http://</code> takes two hops, because Cloudflare first upgrades it to HTTPS before the request reaches the server. That is expected and harmless: Google follows several redirects in a row. What you want to avoid are long chains, redirect loops, and redirects that end in a 404, and the loop above shows all three immediately. Finally, in Google Search Console, use URL Inspection on two or three of the new URLs to confirm they can be indexed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">How long to keep redirects</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Google's guidance for moved pages is to keep redirects for as long as possible, and generally at least a year. On a small blog there is no reason to ever remove them: a few dozen lines cost nothing, and an old link on someone else's site can keep sending readers for years.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>This clean-up was part of <a href="https://topblogtech.com/adsense-readiness-audit-case-study/">the audit I ran on this blog before applying for AdSense</a>. If you are changing URLs because of duplicate pages rather than renamed ones, read <a href="https://topblogtech.com/wordpress-duplicate-canonical-robots-meta-tags/">how to find duplicate canonical and robots tags</a> first, since a wrong canonical can undo a correct redirect.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>How this was done: I made these changes with the help of an AI coding assistant, which wrote and tested the redirect rules and drafted this write-up from the real rules and results. I reviewed and published it.</em></p>
+<!-- /wp:paragraph -->

@@ -1,0 +1,10 @@
+{
+    "slug": "blog-contact-email-mx-spf-dkim-dmarc-cloudflare",
+    "title": "Is Your Blog's Contact Email Actually Working? MX, SPF, DKIM and DMARC on cPanel and Cloudflare",
+    "excerpt": "The email address on my contact page had no MX record, so every message to it failed. How to check yours in a minute, and the exact DNS records to add when your site runs on cPanel behind Cloudflare.",
+    "category": "blogging",
+    "image": "tbt-blog-contact-email-dns.jpg",
+    "image_alt": "Title card: Is your blog's contact email working? MX, SPF, DKIM and DMARC",
+    "content_file": "blog-contact-email-mx-spf-dkim-dmarc-cloudflare.html",
+    "tags": []
+}

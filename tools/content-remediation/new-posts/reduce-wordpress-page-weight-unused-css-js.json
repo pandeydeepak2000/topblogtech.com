@@ -1,0 +1,10 @@
+{
+    "slug": "reduce-wordpress-page-weight-unused-css-js",
+    "title": "How I Cut a WordPress Article From 130 KB to 79 KB by Removing Files It Never Needed",
+    "excerpt": "A stylesheet loaded twice, a form plugin's scripts on every page, emoji code and a 323 KB logo. What I found on this blog, the code that removed each one, and the caching mistake that came with them.",
+    "category": "blogging",
+    "image": "tbt-reduce-wordpress-page-weight.jpg",
+    "image_alt": "Title card: Cut a WordPress article from 130 KB to 79 KB",
+    "content_file": "reduce-wordpress-page-weight-unused-css-js.html",
+    "tags": []
+}

@@ -1,0 +1,10 @@
+{
+    "slug": "fix-wordpress-mobile-horizontal-scroll",
+    "title": "How to Fix Sideways Scrolling on Mobile in WordPress (and Find the Element Causing It)",
+    "excerpt": "Every page on this blog could be dragged sideways on a phone. A one-line console check found the two culprits, a footer link row and wide tables, and the CSS that fixed them without hiding anything.",
+    "category": "blogging",
+    "image": "tbt-fix-wordpress-mobile-horizontal-scroll.jpg",
+    "image_alt": "Title card: Fix sideways scrolling on mobile in WordPress",
+    "content_file": "fix-wordpress-mobile-horizontal-scroll.html",
+    "tags": []
+}

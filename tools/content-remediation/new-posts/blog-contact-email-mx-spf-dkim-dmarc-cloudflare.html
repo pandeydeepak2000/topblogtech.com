@@ -1,0 +1,156 @@
+<!-- wp:paragraph -->
+<p>For the first months of this blog, the email address printed on every page could not receive a single message. The address looked normal, the Contact page looked normal, and nothing in WordPress showed an error. The problem was in DNS: the domain had no MX record, so mail servers had nowhere to deliver mail for it. Anyone who wrote to me, a reader, a partner or a reviewer, got a bounce or nothing at all.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>I only found it while auditing the site before applying for AdSense. This guide shows how to check your own contact address in a minute, and the exact records I added for a site hosted on cPanel with DNS at Cloudflare, which is a very common setup for small blogs.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why this goes unnoticed</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>When you move a domain's DNS to Cloudflare, Cloudflare tries to import your existing records. Web records (the A record and <code>www</code>) are easy to spot because the site breaks without them. Mail records are not: if the MX record is missing, the website keeps working perfectly. You only notice if you test the address from outside, and most site owners never write to their own contact address.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>There is a second, quieter problem. A WordPress contact form usually sends its messages with <code>wp_mail()</code> from your web server. If the domain has no SPF or DKIM records, receiving providers such as Gmail have no way to confirm that your server is allowed to send for your domain, and those form messages are far more likely to land in spam.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Step 1: Check your records in one minute</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Replace <code>example.com</code> with your domain. On Windows, <code>nslookup</code> works in Command Prompt or PowerShell; on macOS and Linux, <code>dig</code> gives shorter output:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>nslookup -type=MX example.com
+
+dig +short MX example.com
+dig +short TXT example.com
+dig +short TXT _dmarc.example.com
+dig +short TXT default._domainkey.example.com</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>If you prefer a browser, Google's <a href="https://toolbox.googleapps.com/apps/dig/" target="_blank" rel="nofollow noopener">Admin Toolbox Dig</a> does the same lookups. What you want to see:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list">
+<li><strong>MX:</strong> at least one mail server, for example <code>10 mail.example.com</code>. On my site this query returned nothing at all.</li>
+<li><strong>TXT on the domain:</strong> exactly one record starting with <code>v=spf1</code>.</li>
+<li><strong>TXT on <code>_dmarc</code>:</strong> a record starting with <code>v=DMARC1</code>.</li>
+<li><strong>TXT on <code>default._domainkey</code>:</strong> a record starting with <code>v=DKIM1</code>. <code>default</code> is the selector cPanel uses; other mail providers use different selectors, so an empty answer here is only a problem if your provider says it should exist.</li>
+</ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Step 2: Find out which records your host expects</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Do not copy SPF or DKIM values from a tutorial, including this one. They must match your own server. In cPanel, open <strong>Email Deliverability</strong>: it lists your domain, shows whether SPF and DKIM are valid, and displays the exact record it wants for each one, including the long DKIM public key. The MX target is normally <code>mail.yourdomain.com</code>, and the IP address behind it is your hosting server's IP, shown in cPanel's sidebar as the shared or dedicated IP.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>If you use Google Workspace, Zoho Mail or another provider instead of cPanel mail, use the MX, SPF and DKIM values from that provider's setup page instead. The structure below stays the same.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Step 3: Add the records in Cloudflare</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>In Cloudflare, go to your domain, then <strong>DNS &rarr; Records</strong>. These are the five records I added, with this site's real values swapped for example ones (<code>203.0.113.10</code> is a documentation address; use your server's IP):</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Type</th><th>Name</th><th>Content</th><th>Proxy status</th></tr></thead><tbody><tr><td>A</td><td>mail</td><td>203.0.113.10</td><td>DNS only (grey cloud)</td></tr><tr><td>MX</td><td>@</td><td>mail.example.com, priority 10</td><td>(not proxied)</td></tr><tr><td>TXT</td><td>@</td><td>v=spf1 +mx +a +ip4:203.0.113.10 ~all</td><td>(not proxied)</td></tr><tr><td>TXT</td><td>default._domainkey</td><td>v=DKIM1; k=rsa; p=&hellip; (copied from cPanel)</td><td>(not proxied)</td></tr><tr><td>TXT</td><td>_dmarc</td><td>v=DMARC1; p=none; rua=mailto:dmarc@example.com</td><td>(not proxied)</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">The mail hostname must be grey-clouded</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>This is the Cloudflare-specific trap. Cloudflare's proxy (the orange cloud) only handles web traffic. If <code>mail.example.com</code> is proxied, it resolves to Cloudflare's addresses, and mail servers trying to deliver to it reach a proxy that does not accept email. Cloudflare explains which record types can be proxied in its <a href="https://developers.cloudflare.com/dns/proxy-status/" target="_blank" rel="nofollow noopener">proxy status documentation</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The trade-off is that a grey-clouded mail record publishes your server's real IP address, which the orange cloud otherwise hides. For a small blog on shared hosting that is a normal, accepted compromise. If it matters to you, run email with a separate provider so the mail hostname points somewhere other than your web server.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Why the SPF record lists the IP address explicitly</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The SPF record cPanel suggested for this site contains <code>+a</code>, which means &ldquo;the IP addresses of this domain's A record may send mail&rdquo;. Behind Cloudflare, the domain's A record is proxied, so it resolves to Cloudflare's addresses, not to the server that actually sends the mail. <code>+a</code> is harmless but does not authorize the web server. The <code>+ip4:</code> entry is what does, and <code>+mx</code> covers it as well because the mail hostname is grey-clouded and points at the server.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Two SPF rules catch people out: a domain may have only one SPF record (two <code>v=spf1</code> records make SPF fail), and evaluating it may not take more than 10 DNS lookups, both defined in <a href="https://www.rfc-editor.org/rfc/rfc7208" target="_blank" rel="nofollow noopener">RFC 7208</a>. If a newsletter tool or another provider also sends mail for you, add it to the same record with an <code>include:</code> rather than creating a second record.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Start DMARC at p=none</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>DMARC tells receiving servers what to do with mail that claims to come from your domain but fails SPF and DKIM. <code>p=none</code> means &ldquo;deliver it, but send me reports&rdquo;. The <code>rua</code> address receives daily aggregate reports from large providers. These are XML files, so I send them to a free DMARC report service that turns them into a readable summary. After a few weeks of clean reports you can move to <code>p=quarantine</code>. Google explains the rollout in its <a href="https://support.google.com/a/answer/2466580" target="_blank" rel="nofollow noopener">DMARC overview</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Step 4: Make the contact form send correctly</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>One detail in the form code matters as much as DNS. The form on this site sends messages to the site owner with the visitor's address in a <code>Reply-To</code> header, not in <code>From</code>:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>$headers = array( 'Reply-To: ' . $name . ' &lt;' . $email . '&gt;' );
+wp_mail( get_option( 'admin_email' ), $subject, $body, $headers );</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Many form setups put the visitor's address in <code>From</code> so you can press Reply. But your server is not authorized to send mail as <code>someone@gmail.com</code>, so that message fails Gmail's own DMARC policy and is often rejected. With <code>From</code> left as your own domain and the visitor in <code>Reply-To</code>, SPF and DKIM pass and the Reply button still goes to the visitor.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Step 5: Test from outside</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>DNS changes at Cloudflare usually apply within minutes. Then:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list">
+<li>Re-run the lookups from Step 1. Every record should come back.</li>
+<li>In cPanel's Email Deliverability page, SPF and DKIM should both show as valid.</li>
+<li>Send an email from a personal Gmail or Outlook account to your contact address and reply to it. Both directions should work.</li>
+<li>Submit your own contact form and open the message in Gmail. Under <strong>&#8942; &rarr; Show original</strong>, SPF, DKIM and DMARC should all say PASS.</li>
+<li>Send a message from your domain's mailbox to the address shown by <a href="https://www.mail-tester.com/" target="_blank" rel="nofollow noopener">mail-tester.com</a>. After these changes, this site's test message scored 10/10.</li>
+</ol>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Google's <a href="https://support.google.com/a/answer/81126" target="_blank" rel="nofollow noopener">email sender guidelines</a> list the same three records, SPF, DKIM and DMARC, as the baseline for getting mail into Gmail inboxes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why a working address matters for a blog</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A contact page is a promise that someone is reachable. Readers use it to report mistakes, other sites use it for partnership questions, and anyone checking whether a site is run by a real, accountable person may try it. A bouncing address quietly breaks that promise. This was one of the issues listed in <a href="https://topblogtech.com/adsense-readiness-audit-case-study/">what I fixed on this blog before applying for AdSense</a>; if you are preparing your own site, the <a href="https://topblogtech.com/getting-google-adsense-approval-fast/">AdSense publisher checklist</a> covers the rest.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>How this was done: I made these changes with the help of an AI coding assistant, which ran the DNS checks and drafted this write-up from the actual records and test results. I reviewed and published it.</em></p>
+<!-- /wp:paragraph -->
