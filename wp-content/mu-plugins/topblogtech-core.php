@@ -285,13 +285,14 @@ function tbt_legacy_redirect_map() {
 		'/category/self-growth/'                                      => '/category/blogging/',
 		'/category/instagram/'                                        => '/category/youtube-growth/',
 		'/category/uncategorized/'                                    => '/category/blogging/',
-		'/category/affiliate-marketing/'                              => '/category/online-money/',
+		'/category/affiliate-marketing/'                              => '/category/make-money-online/',
 		'/category/x-twitter/'                                        => '/category/youtube-growth/',
-		'/category/passive-income/'                                   => '/category/online-money/',
+		'/category/passive-income/'                                   => '/category/make-money-online/',
 		'/category/tech-reviews/'                                     => '/category/tech-ai/',
 		'/category/ai-tools/'                                         => '/category/tech-ai/',
 		'/category/technology/'                                       => '/category/tech-ai/',
 		'/category/finance-wealth/'                                   => '/category/finance/',
+		'/category/online-money/'                                     => '/category/make-money-online/',
 	);
 }
 

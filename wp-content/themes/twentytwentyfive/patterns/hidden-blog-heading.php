@@ -28,7 +28,7 @@ $home_url = home_url( '/' );
 		</p>
 		<div class="tbt-hero-tags">
 			<a href="<?php echo esc_url( $home_url . 'category/blogging/' ); ?>" class="tbt-pill">#BloggingMastery</a>
-			<a href="<?php echo esc_url( $home_url . 'category/online-money/' ); ?>" class="tbt-pill">#MakeMoneyOnline</a>
+			<a href="<?php echo esc_url( $home_url . 'category/make-money-online/' ); ?>" class="tbt-pill">#MakeMoneyOnline</a>
 			<a href="<?php echo esc_url( $home_url . 'category/youtube-growth/' ); ?>" class="tbt-pill">#YouTubeGrowth</a>
 			<a href="<?php echo esc_url( $home_url . 'category/google-adsense/' ); ?>" class="tbt-pill">#AdSenseMastery</a>
 			<a href="<?php echo esc_url( $home_url . 'category/tech-ai/' ); ?>" class="tbt-pill">#TechAI</a>

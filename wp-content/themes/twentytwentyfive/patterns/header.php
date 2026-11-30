@@ -29,7 +29,7 @@ $home_url = home_url( '/' );
 			<ul class="tbt-nav-list">
 				<li><a href="<?php echo esc_url( $home_url ); ?>" class="tbt-nav-item">Home</a></li>
 				<li><a href="<?php echo esc_url( $home_url . 'category/blogging/' ); ?>" class="tbt-nav-item">Blogging</a></li>
-				<li><a href="<?php echo esc_url( $home_url . 'category/online-money/' ); ?>" class="tbt-nav-item">Online Money</a></li>
+				<li><a href="<?php echo esc_url( $home_url . 'category/make-money-online/' ); ?>" class="tbt-nav-item">Online Money</a></li>
 				<li><a href="<?php echo esc_url( $home_url . 'category/youtube-growth/' ); ?>" class="tbt-nav-item">YouTube</a></li>
 				<li><a href="<?php echo esc_url( $home_url . 'category/google-adsense/' ); ?>" class="tbt-nav-item">Google AdSense</a></li>
 				<li><a href="<?php echo esc_url( $home_url . 'category/tech-ai/' ); ?>" class="tbt-nav-item">Tech &amp; AI</a></li>

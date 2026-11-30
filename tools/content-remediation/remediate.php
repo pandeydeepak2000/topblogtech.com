@@ -12,6 +12,9 @@
  *   --skip-site         only process posts/pages, skip site options / category cleanup
  *   --flush-caches      only flush object cache, SiteSEO sitemap cache and SpeedyCache, then exit
  *
+ *   Category clean-up: deletes listed legacy categories with no published posts
+ *   (incl. online-money, superseded by make-money-online) and recounts stale category counts.
+ *
  * What it does:
  *   Posts & pages: Stage 1 (unescape literal \n \' \", remove 78 broken placeholder images,
  *   fix 7 wrong internal slugs) + Stage 2 reviewed editorial edits from edits/<ID>.json,
@@ -243,6 +246,7 @@ foreach ( $ids as $id ) {
  * ----------------------------------------------------------------------- */
 $opt_changes  = array();
 $terms_to_del = array();
+$count_fix    = array();
 
 if ( ! isset( $opts['skip-site'] ) && ! $only ) {
 	foreach ( array( 'default_comment_status' => 'closed', 'default_ping_status' => 'closed' ) as $k => $v ) {
@@ -279,17 +283,42 @@ if ( ! isset( $opts['skip-site'] ) && ! $only ) {
 		$opt_changes['default_category'] = (int) $blogging->term_id;
 	}
 
-	// Empty legacy categories that .htaccess already 301-redirects.
-	$legacy = array( 'linkedin-growth', 'self-growth', 'instagram', 'uncategorized', 'affiliate-marketing', 'x-twitter', 'passive-income', 'tech-reviews', 'ai-tools', 'technology', 'finance-wealth' );
+	// Published posts in a category (what visitors see on its archive page).
+	$published_in = static function ( $tt_id ) use ( $wpdb ) {
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM {$wpdb->term_relationships} tr JOIN {$wpdb->posts} p ON p.ID = tr.object_id
+				 WHERE tr.term_taxonomy_id = %d AND p.post_type = 'post' AND p.post_status = 'publish'",
+				$tt_id
+			)
+		);
+	};
+
+	// Legacy categories that .htaccess already 301-redirects. Deleted only when no published
+	// post uses them (online-money: menu pointed at it, but all money posts are in make-money-online).
+	$legacy = array( 'linkedin-growth', 'self-growth', 'instagram', 'uncategorized', 'affiliate-marketing', 'x-twitter', 'passive-income', 'tech-reviews', 'ai-tools', 'technology', 'finance-wealth', 'online-money' );
 	foreach ( $legacy as $slug ) {
 		$t = get_term_by( 'slug', $slug, 'category' );
 		if ( $t ) {
-			$real = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->term_relationships} WHERE term_taxonomy_id=%d", $t->term_taxonomy_id ) );
+			$real = $published_in( $t->term_taxonomy_id );
 			if ( 0 === $real ) {
 				$terms_to_del[] = $t;
 			} else {
-				tbt_out( "  category $slug has $real objects — NOT deleting" );
+				tbt_out( "  category $slug has $real published posts — NOT deleting" );
 			}
+		}
+	}
+
+	// Stored category counts that no longer match the published posts (stale after direct DB edits).
+	$del_ids = wp_list_pluck( $terms_to_del, 'term_id' );
+	foreach ( get_terms( array( 'taxonomy' => 'category', 'hide_empty' => false ) ) as $t ) {
+		if ( in_array( $t->term_id, $del_ids, true ) ) {
+			continue;
+		}
+		$real = $published_in( $t->term_taxonomy_id );
+		if ( (int) $t->count !== $real ) {
+			$count_fix[ (int) $t->term_taxonomy_id ] = array( $t->slug, (int) $t->count, $real );
+			tbt_out( "  category {$t->slug}: stored count {$t->count}, published posts $real — recount" );
 		}
 	}
 
@@ -334,7 +363,7 @@ if ( ! isset( $opts['skip-site'] ) && ! $only ) {
 	}
 }
 
-tbt_out( sprintf( '== Summary: %d posts/pages to update, %d options, %d empty categories, %d new posts, %d blocked', count( $changes ), count( $opt_changes ), count( $terms_to_del ), count( $new_posts ), count( $blocked ) ) );
+tbt_out( sprintf( '== Summary: %d posts/pages to update, %d options, %d empty categories, %d category counts, %d new posts, %d blocked', count( $changes ), count( $opt_changes ), count( $terms_to_del ), count( $count_fix ), count( $new_posts ), count( $blocked ) ) );
 if ( $blocked ) {
 	tbt_out( '   BLOCKED (not written): ' . implode( '; ', $blocked ) );
 }
@@ -343,7 +372,7 @@ if ( ! $apply ) {
 	tbt_out( 'Dry run complete. Nothing was written.' );
 	exit( $blocked ? 1 : 0 );
 }
-if ( ! $changes && ! $opt_changes && ! $terms_to_del && ! $new_posts ) {
+if ( ! $changes && ! $opt_changes && ! $terms_to_del && ! $count_fix && ! $new_posts ) {
 	tbt_out( 'Nothing to do.' );
 	exit( 0 );
 }
@@ -384,6 +413,10 @@ foreach ( $opt_changes as $k => $v ) {
 foreach ( $terms_to_del as $t ) {
 	$r = wp_delete_term( $t->term_id, 'category' );
 	tbt_out( "  deleted category {$t->slug}: " . ( true === $r ? 'ok' : 'FAILED' ) );
+}
+if ( $count_fix ) {
+	wp_update_term_count_now( array_keys( $count_fix ), 'category' ); // also clears the term cache
+	tbt_out( '  recounted categories: ' . implode( ', ', wp_list_pluck( $count_fix, 0 ) ) );
 }
 
 if ( $new_posts ) {

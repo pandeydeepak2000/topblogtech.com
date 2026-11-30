@@ -134,13 +134,14 @@ RewriteRule ^category/linkedin-growth/?$ https://topblogtech.com/category/youtub
 RewriteRule ^category/self-growth/?$ https://topblogtech.com/category/blogging/ [R=301,L]
 RewriteRule ^category/instagram/?$ https://topblogtech.com/category/youtube-growth/ [R=301,L]
 RewriteRule ^category/uncategorized/?$ https://topblogtech.com/category/blogging/ [R=301,L]
-RewriteRule ^category/affiliate-marketing/?$ https://topblogtech.com/category/online-money/ [R=301,L]
+RewriteRule ^category/affiliate-marketing/?$ https://topblogtech.com/category/make-money-online/ [R=301,L]
 RewriteRule ^category/x-twitter/?$ https://topblogtech.com/category/youtube-growth/ [R=301,L]
-RewriteRule ^category/passive-income/?$ https://topblogtech.com/category/online-money/ [R=301,L]
+RewriteRule ^category/passive-income/?$ https://topblogtech.com/category/make-money-online/ [R=301,L]
 RewriteRule ^category/tech-reviews/?$ https://topblogtech.com/category/tech-ai/ [R=301,L]
 RewriteRule ^category/ai-tools/?$ https://topblogtech.com/category/tech-ai/ [R=301,L]
 RewriteRule ^category/technology/?$ https://topblogtech.com/category/tech-ai/ [R=301,L]
 RewriteRule ^category/finance-wealth/?$ https://topblogtech.com/category/finance/ [R=301,L]
+RewriteRule ^category/online-money/?$ https://topblogtech.com/category/make-money-online/ [R=301,L]
 
 RewriteRule ^index\.php$ - [L]
 RewriteCond %{REQUEST_FILENAME} !-f
