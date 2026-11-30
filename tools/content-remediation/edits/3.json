@@ -1,7 +1,7 @@
 {
     "id": 3,
     "title": null,
-    "excerpt": "How TopBlogTech.com handles personal data: Google Analytics 4 with Consent Mode, Cloudflare security, contact messages, cookies and your privacy rights.",
+    "excerpt": "How TopBlogTech.com handles personal data: Google Analytics 4 and Google AdSense with Consent Mode, Cloudflare security, contact messages, cookies and your privacy rights.",
     "edits": [
         {
             "find": "<!-- wp:heading {\"level\":2} -->\n<h2>Privacy Policy for TopBlogTech.com</h2>\n<!-- /wp:heading -->\n",
@@ -44,6 +44,53 @@
             "find": "remain in place for visitors in these regions. For users in the EU",
             "replace": "remain in place for visitors in these regions. <strong>Visitors in all other regions:</strong> analytics storage is set to &quot;granted&quot; by default, so Google Analytics cookies are set without a consent prompt; advertising storage, ad user data and ad personalisation are set to &quot;denied&quot; for all visitors. You can block or delete cookies in your browser at any time. For users in the EU",
             "reason": "Non-EEA visitors get analytics_storage granted by default (mu-plugin gtag consent defaults) — previously undisclosed"
+        }
+    ],
+    "edits_r3": [
+        {
+            "find": "<strong>Last updated: November 19, 2026</strong>",
+            "replace": "<strong>Last updated: November 30, 2026</strong>",
+            "reason": "Policy text changed on 2026-11-30"
+        },
+        {
+            "find": "(see Section 4).</li>\n<li><strong>Cloudflare security cookies</strong>",
+            "replace": "(see Section 4).</li>\n<li><strong>Google advertising cookies</strong> (Google AdSense), which Google and its partners use to show and measure ads, limit how often you see the same ad, detect fraud and, where allowed, personalise ads. See Section 6 for details and your choices.</li>\n<li><strong>Cloudflare security cookies</strong>",
+            "reason": "Google AdSense code added to the site on 2026-11-30 (AdSense Required content policy)"
+        },
+        {
+            "find": "The site does not yet show a consent banner, so these &quot;denied&quot; defaults currently remain in place for visitors in these regions.",
+            "replace": "Visitors in these regions may be shown a consent message from Google&rsquo;s certified consent management platform; your choices there update these settings, and until you give consent the &quot;denied&quot; defaults remain in place.",
+            "reason": "EEA/UK/CH consent is collected with Google's certified CMP (AdSense Privacy & messaging)"
+        },
+        {
+            "find": "advertising storage, ad user data and ad personalisation are set to &quot;denied&quot; for all visitors.",
+            "replace": "advertising storage, ad user data and ad personalisation are also set to &quot;granted&quot; by default, so Google may use advertising cookies as described in Section 6.",
+            "reason": "Matches the new Consent Mode defaults in the mu-plugin (ads granted outside EEA/UK/CH)"
+        },
+        {
+            "find": "<h2 class=\"wp-block-heading\">6. Advertising (Not Currently Active)</h2>",
+            "replace": "<h2 class=\"wp-block-heading\">6. Advertising (Google AdSense)</h2>",
+            "reason": "Google AdSense code added to the site on 2026-11-30 (AdSense Required content policy)"
+        },
+        {
+            "find": "<p>TopBlogTech.com does not currently display advertising, and Google AdSense is not active on the site. If the site is approved for Google AdSense in the future, Google and its advertising partners may use cookies and similar technologies to serve and measure ads, including personalised ads based on your visits to this and other websites. Before that happens, we will update this policy and, for visitors in the EEA, UK and Switzerland, use a Google-certified consent management platform so that you can make your choices. See <a href=\"https://policies.google.com/technologies/ads\" target=\"_blank\" rel=\"noopener\">Google Advertising Privacy &amp; Terms</a> for how Google handles advertising data.</p>",
+            "replace": "<p>TopBlogTech.com uses Google AdSense, an advertising service provided by Google, to display ads. The ads are selected and served by Google; we do not choose individual ads, and advertisers have no say over what we publish.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:list -->\n<ul>\n<li>Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites.</li>\n<li>Google&rsquo;s use of advertising cookies enables it and its partners to serve ads to you based on your visits to this site and/or other sites on the internet.</li>\n<li>Other certified third-party vendors and ad networks may also use cookies to serve ads on this site. Google explains how publishers work with these ad technology providers in <a href=\"https://support.google.com/adsense/answer/9012903\" target=\"_blank\" rel=\"nofollow noopener\">Manage your ad technology partners</a>. Where a vendor offers an opt-out, you can use it on its website or through the industry opt-out pages below.</li>\n</ul>\n<!-- /wp:list -->\n\n<!-- wp:paragraph -->\n<p><strong>Your choices:</strong> You can opt out of personalised advertising by visiting Google&rsquo;s <a href=\"https://www.google.com/settings/ads\" target=\"_blank\" rel=\"nofollow noopener\">Ads Settings</a>. You can also opt out of some third-party vendors&rsquo; use of cookies for personalised advertising at <a href=\"https://www.aboutads.info/choices/\" target=\"_blank\" rel=\"nofollow noopener\">www.aboutads.info</a> or, in Europe, <a href=\"https://www.youronlinechoices.eu/\" target=\"_blank\" rel=\"nofollow noopener\">www.youronlinechoices.eu</a>. Visitors in the EEA, the United Kingdom and Switzerland are asked for consent through Google&rsquo;s certified consent message before personalised ads are shown; without consent, Google may show non-personalised or limited ads. See <a href=\"https://policies.google.com/technologies/ads\" target=\"_blank\" rel=\"nofollow noopener\">Google Advertising Privacy &amp; Terms</a> for how Google handles advertising data.</p>",
+            "reason": "Google AdSense code added to the site on 2026-11-30 (AdSense Required content policy): third-party vendor cookies, Google advertising cookies, opt-out links, other vendors"
+        },
+        {
+            "find": "understand overall readership, and keep the site secure.",
+            "replace": "understand overall readership, show advertising through Google AdSense (see Section 6), and keep the site secure.",
+            "reason": "Google AdSense code added to the site on 2026-11-30 (AdSense Required content policy)"
+        },
+        {
+            "find": "The service providers involved are Google (analytics),",
+            "replace": "The service providers involved are Google (analytics and advertising),",
+            "reason": "Google AdSense code added to the site on 2026-11-30 (AdSense Required content policy)"
+        },
+        {
+            "find": "when our practices change, for example if advertising is introduced.",
+            "replace": "when our practices change, for example if we add a new service provider.",
+            "reason": "Advertising is now in place"
         }
     ]
 }

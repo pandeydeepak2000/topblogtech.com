@@ -148,5 +148,17 @@
             "replace": "<p>If you have questions about these standards, want to suggest a topic, or want to report an error, email <a href=\"mailto:contact@topblogtech.com\">contact@topblogtech.com</a> or use our <a href=\"/contact-us/\">contact form</a>. Corrections are handled under our <a href=\"/corrections-policy/\">Corrections Policy</a>.</p>\n<!-- /wp:paragraph -->",
             "reason": "Removed fictitious \"Standards & Editorial Desk / Research Council\" box"
         }
+    ],
+    "edits_r2": [
+        {
+            "find": "The site currently has no advertising or affiliate links.</li>",
+            "replace": "The site shows ads through Google AdSense but has no affiliate links, and ads do not influence what we write.</li>",
+            "reason": "Google AdSense code added to the site on 2026-11-30 (AdSense Required content policy)"
+        },
+        {
+            "find": "<p>TopBlogTech.com currently has no advertisers, sponsors or affiliate partners. If that changes, the following principles will apply:</p>",
+            "replace": "<p>TopBlogTech.com shows ads through Google AdSense and has no direct advertisers, sponsors or affiliate partners. These principles apply to advertising and to any future commercial relationship:</p>",
+            "reason": "Google AdSense code added to the site on 2026-11-30 (AdSense Required content policy)"
+        }
     ]
 }

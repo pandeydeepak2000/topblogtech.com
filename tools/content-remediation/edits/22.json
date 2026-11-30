@@ -33,5 +33,12 @@
             "replace": "we commit to correcting them promptly and transparently. Reader reports are an important check for a one-person site: if you notice any inaccuracy in any guide,",
             "reason": "Explain how errors are reported in a one-person context"
         }
+    ],
+    "edits_r2": [
+        {
+            "find": "The site does not currently display ads or contain affiliate links; if that changes, it will be clearly disclosed.",
+            "replace": "The site shows ads through Google AdSense; the ads are selected and served by Google, and advertisers have no say over what we publish. The site does not contain affiliate links.",
+            "reason": "Google AdSense code added to the site on 2026-11-30 (AdSense Required content policy)"
+        }
     ]
 }

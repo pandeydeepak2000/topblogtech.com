@@ -108,5 +108,22 @@
             "replace": "<p>We aim to reply to legal, copyright, and terms-related messages within a few business days.</p>",
             "reason": "Removed guaranteed response window"
         }
+    ],
+    "edits_r2": [
+        {
+            "find": "<strong>Last Updated:</strong> November 18, 2026</p>",
+            "replace": "<strong>Last Updated:</strong> November 30, 2026</p>",
+            "reason": "Terms text changed on 2026-11-30"
+        },
+        {
+            "find": "<p>TopBlogTech.com does not currently contain affiliate links or display advertising. If affiliate links or advertising are added in the future, they will be clearly disclosed as described in our",
+            "replace": "<p>TopBlogTech.com shows ads through Google AdSense and does not currently contain affiliate links. Ads are selected and served by Google and are not part of our editorial content. If affiliate links are added in the future, they will be clearly disclosed as described in our",
+            "reason": "Google AdSense code added to the site on 2026-11-30 (AdSense Required content policy)"
+        },
+        {
+            "find": "advertising technologies that may be introduced in the future (such as Google AdSense)",
+            "replace": "advertising (Google AdSense)",
+            "reason": "Google AdSense code added to the site on 2026-11-30 (AdSense Required content policy)"
+        }
     ]
 }

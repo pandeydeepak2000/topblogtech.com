@@ -137,22 +137,45 @@ function tbt_apply_edits( $content, array $edits ) {
  * that case revision 2 is applied on its own. Returns [content, report, failed].
  */
 function tbt_apply_spec( $content, array $spec ) {
-	$r1 = $spec['edits'] ?? array();
-	$r2 = $spec['edits_r2'] ?? array();
-
-	list( $a, $rep1 ) = tbt_apply_edits( $content, $r1 );
-	if ( ! tbt_report_has_failure( $rep1 ) ) {
-		list( $b, $rep2 ) = tbt_apply_edits( $a, $r2 );
-		return array( $b, array( 'r1' => $rep1, 'r2' => $rep2 ), tbt_report_has_failure( $rep2 ) );
-	}
-	if ( $r2 ) {
-		list( $b, $rep2 ) = tbt_apply_edits( $content, $r2 );
-		if ( ! tbt_report_has_failure( $rep2 ) ) {
-			return array( $b, array( 'r1' => 'superseded-by-r2', 'r2' => $rep2 ), false );
+	// Revisions in order. A later revision may rewrite text inserted by an earlier one, so on
+	// content where later revisions are already live the earlier ones no longer match. Try the
+	// full chain first, then drop the oldest revision until the remaining chain applies cleanly.
+	$revs = array();
+	foreach ( array( 'r1' => 'edits', 'r2' => 'edits_r2', 'r3' => 'edits_r3' ) as $label => $key ) {
+		if ( ! empty( $spec[ $key ] ) ) {
+			$revs[ $label ] = $spec[ $key ];
 		}
-		return array( $content, array( 'r1' => $rep1, 'r2' => $rep2 ), true );
 	}
-	return array( $content, array( 'r1' => $rep1 ), true );
+	if ( ! $revs ) {
+		return array( $content, array(), false );
+	}
+
+	$labels = array_keys( $revs );
+	$first  = null;
+	foreach ( $labels as $start => $unused ) {
+		$c      = $content;
+		$report = array();
+		$failed = false;
+		foreach ( $labels as $n => $label ) {
+			if ( $n < $start ) {
+				$report[ $label ] = 'superseded-by-' . $labels[ $start ];
+				continue;
+			}
+			list( $c, $rep )  = tbt_apply_edits( $c, $revs[ $label ] );
+			$report[ $label ] = $rep;
+			if ( tbt_report_has_failure( $rep ) ) {
+				$failed = true;
+				break;
+			}
+		}
+		if ( ! $failed ) {
+			return array( $c, $report, false );
+		}
+		if ( null === $first ) {
+			$first = $report;
+		}
+	}
+	return array( $content, $first, true );
 }
 
 /** Flatten a tbt_apply_spec() report into a list of statuses. */

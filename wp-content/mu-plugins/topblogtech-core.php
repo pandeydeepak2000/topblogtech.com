@@ -16,12 +16,13 @@ defined( 'ABSPATH' ) || exit;
  * 1. Site constants
  * ---------------------------------------------------------------------- */
 const TBT_GA4_ID         = 'G-SNDLMK8H9E';
+const TBT_ADSENSE_CLIENT = 'ca-pub-5847188368436681';
 const TBT_GSC_TOKEN      = 'hqGQLKOd7hV2OFJhYRwpBaDiI2hc_aXdP3DdLmOjMrg';
 const TBT_LOGO_PATH      = '/wp-content/uploads/topblogtech-nav-logo.png';
 const TBT_AUTHOR_NAME    = 'Deepak Pandey';
 
 /* -------------------------------------------------------------------------
- * 2. Head output: Search Console verification, GA4 + Consent Mode v2
+ * 2. Head output: Search Console verification, GA4 + Consent Mode v2, Google AdSense
  * ---------------------------------------------------------------------- */
 add_action(
 	'wp_head',
@@ -34,9 +35,9 @@ add_action(
 /**
  * GA4 with Google Consent Mode v2.
  * Visitors in the EEA, UK and Switzerland default to "denied" for all storage
- * (no analytics/ad cookies are set; GA receives cookieless pings only) until a
- * Google-certified CMP is installed to collect consent and call gtag('consent','update').
- * Everyone else defaults to granted analytics and denied ad storage (no ads are served yet).
+ * (no analytics/ad cookies are set; Google receives cookieless pings only) until they
+ * consent in Google's certified CMP (AdSense Privacy & messaging), which updates consent.
+ * Everyone else defaults to granted analytics and ad storage (disclosed in the Privacy Policy).
  */
 add_action(
 	'wp_head',
@@ -50,7 +51,7 @@ add_action(
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('consent', 'default', {ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied', analytics_storage:'denied', region:<?php echo wp_json_encode( $regions ); ?>});
-gtag('consent', 'default', {ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied', analytics_storage:'granted'});
+gtag('consent', 'default', {ad_storage:'granted', ad_user_data:'granted', ad_personalization:'granted', analytics_storage:'granted'});
 gtag('js', new Date());
 gtag('config', '<?php echo esc_js( TBT_GA4_ID ); ?>');
 </script>
@@ -58,6 +59,22 @@ gtag('config', '<?php echo esc_js( TBT_GA4_ID ); ?>');
 		<?php
 	},
 	2
+);
+
+/**
+ * Google AdSense (site verification and ads). Loaded after the Consent Mode defaults above,
+ * so ad requests respect them. Shown to everyone, including logged-in editors, so the code can
+ * be checked in the page source; never click your own ads.
+ */
+add_action(
+	'wp_head',
+	static function () {
+		printf(
+			'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=%s" crossorigin="anonymous"></script>' . "\n",
+			esc_attr( TBT_ADSENSE_CLIENT )
+		);
+	},
+	3
 );
 
 /* -------------------------------------------------------------------------
