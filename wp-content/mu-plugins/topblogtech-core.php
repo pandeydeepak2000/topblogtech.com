@@ -65,10 +65,15 @@ gtag('config', '<?php echo esc_js( TBT_GA4_ID ); ?>');
  * Google AdSense (site verification and ads). Loaded after the Consent Mode defaults above,
  * so ad requests respect them. Shown to everyone, including logged-in editors, so the code can
  * be checked in the page source; never click your own ads.
+ * Not loaded on screens without publisher content (404/410 and search results), per the
+ * Google Publisher Policies "Inventory value" rule.
  */
 add_action(
 	'wp_head',
 	static function () {
+		if ( is_404() || is_search() ) {
+			return;
+		}
 		printf(
 			'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=%s" crossorigin="anonymous"></script>' . "\n",
 			esc_attr( TBT_ADSENSE_CLIENT )

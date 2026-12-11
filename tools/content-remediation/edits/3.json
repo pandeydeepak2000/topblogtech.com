@@ -92,5 +92,12 @@
             "replace": "when our practices change, for example if we add a new service provider.",
             "reason": "Advertising is now in place"
         }
+    ],
+    "edits_r4": [
+        {
+            "find": "<li>Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites.</li>",
+            "replace": "<li>Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites. Google and other third parties may place and read cookies on your browser, and may use web beacons (small invisible images), IP addresses and similar identifiers to collect information as a result of ad serving on this site.</li>",
+            "reason": "Google Publisher Policies, privacy disclosures: name web beacons and IP addresses explicitly."
+        }
     ]
 }
