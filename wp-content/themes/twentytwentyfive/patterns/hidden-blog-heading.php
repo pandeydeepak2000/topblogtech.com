@@ -18,21 +18,17 @@ $home_url = home_url( '/' );
 	<div class="tbt-hero-content">
 		<div class="tbt-hero-badge">
 			<span class="tbt-badge-icon">⚡</span>
-			<span>LEARN • GROW • EARN</span>
+			<span>REAL PROBLEMS • REAL FIXES</span>
 		</div>
 		<h1 class="tbt-hero-title">
-			Master Tech, Blogging &amp; <span class="tbt-text-gradient">Modern Digital Wealth</span>
+			WordPress Problems I Found and <span class="tbt-text-gradient">Fixed on This Site</span>
 		</h1>
 		<p class="tbt-hero-subtitle">
-			High-authority SEO blueprints, YouTube algorithms, Google AdSense optimization, and realistic online income strategies for modern creators and entrepreneurs.
+			Step-by-step notes from running this blog: broken post content, duplicate SEO tags, redirects, page weight, mobile layout, contact email and AdSense readiness, with the commands, code and checks I used.
 		</p>
 		<div class="tbt-hero-tags">
-			<a href="<?php echo esc_url( $home_url . 'category/blogging/' ); ?>" class="tbt-pill">#BloggingMastery</a>
-			<a href="<?php echo esc_url( $home_url . 'category/make-money-online/' ); ?>" class="tbt-pill">#MakeMoneyOnline</a>
-			<a href="<?php echo esc_url( $home_url . 'category/youtube-growth/' ); ?>" class="tbt-pill">#YouTubeGrowth</a>
-			<a href="<?php echo esc_url( $home_url . 'category/google-adsense/' ); ?>" class="tbt-pill">#AdSenseMastery</a>
-			<a href="<?php echo esc_url( $home_url . 'category/tech-ai/' ); ?>" class="tbt-pill">#TechAI</a>
-			<a href="<?php echo esc_url( $home_url . 'category/finance/' ); ?>" class="tbt-pill">#FinanceWealth</a>
+			<a href="<?php echo esc_url( $home_url . 'category/blogging/' ); ?>" class="tbt-pill">#WordPressFixes</a>
+			<a href="<?php echo esc_url( $home_url . 'category/google-adsense/' ); ?>" class="tbt-pill">#AdSenseReadiness</a>
 		</div>
 	</div>
 </section>
@@ -40,8 +36,8 @@ $home_url = home_url( '/' );
 <div class="tbt-section-header">
 	<div class="tbt-section-title-wrap">
 		<span class="tbt-section-bar"></span>
-		<h2 class="tbt-section-title">Latest Strategic Guides</h2>
-		<span class="tbt-badge-count"><?php echo (int) wp_count_posts()->publish; ?> Guides</span>
+		<h2 class="tbt-section-title">Latest Fixes</h2>
+		<span class="tbt-badge-count"><?php echo (int) wp_count_posts()->publish; ?> Articles</span>
 	</div>
 </div>
 <!-- /wp:html -->

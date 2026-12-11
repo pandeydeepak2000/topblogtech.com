@@ -141,7 +141,7 @@ function tbt_apply_spec( $content, array $spec ) {
 	// content where later revisions are already live the earlier ones no longer match. Try the
 	// full chain first, then drop the oldest revision until the remaining chain applies cleanly.
 	$revs = array();
-	foreach ( array( 'r1' => 'edits', 'r2' => 'edits_r2', 'r3' => 'edits_r3' ) as $label => $key ) {
+	foreach ( array( 'r1' => 'edits', 'r2' => 'edits_r2', 'r3' => 'edits_r3', 'r4' => 'edits_r4' ) as $label => $key ) {
 		if ( ! empty( $spec[ $key ] ) ) {
 			$revs[ $label ] = $spec[ $key ];
 		}

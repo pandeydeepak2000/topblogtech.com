@@ -279,49 +279,77 @@ add_action(
  * ---------------------------------------------------------------------- */
 function tbt_legacy_redirect_map() {
 	return array(
-		'/sample-page/'                                               => '/',
-		'/how-to-start-a-tech-finance-blog-2024/'                     => '/how-to-start-a-tech-finance-blog-modern/',
-		'/best-passive-income-ideas-2024/'                            => '/best-passive-income-ideas-modern/',
-		'/top-7-ai-tools-to-make-money-online-2024/'                  => '/top-7-ai-tools-to-make-money-online-modern/',
-		'/high-yield-savings-accounts-vs-index-funds-2024/'           => '/high-yield-savings-accounts-vs-index-funds-modern/',
-		'/high-income-digital-skills-to-learn-2024/'                  => '/high-income-digital-skills-to-learn-modern/',
-		'/dividend-growth-investing-passive-income-portfolio-2024/'   => '/dividend-growth-investing-passive-income-portfolio-modern/',
-		'/best-password-managers-1password-bitwarden-dashlane-2024/'  => '/best-password-managers-1password-bitwarden-dashlane-modern/',
-		'/n8n-vs-make-vs-zapier-ai-automation-comparison-2024/'       => '/n8n-vs-make-vs-zapier-ai-automation-comparison-modern/',
-		'/best-vpn-services-nordvpn-expressvpn-surfshark-2024/'       => '/best-vpn-services-nordvpn-expressvpn-surfshark-modern/',
-		// Wrong slugs that were linked internally (returned 404 until 2026-11-18).
-		'/highest-cpc-niches-for-google-adsense/'                     => '/top-highest-cpc-niches-google-adsense-blogging/',
-		'/create-sell-digital-products-online-with-ai/'               => '/create-sell-digital-products-online-ai-blueprint/',
-		'/best-web-hosting-for-wordpress-speed-tests/'                => '/best-web-hosting-wordpress-speed-tests-comparison/',
-		'/no-code-ai-automation-agency-blueprint/'                    => '/how-to-start-ai-automation-agency-aaa-blueprint/',
-		'/best-ai-seo-tools-to-rank-on-google/'                       => '/best-ai-seo-tools-rank-google-tested/',
-		'/how-to-grow-your-audience-on-x-twitter/'                    => '/how-to-grow-your-audience-on-x-com/',
-		'/faceless-youtube-channel-with-ai-blueprint/'                => '/how-to-build-a-high-rpm-faceless-youtube-channel-ai/',
-		// Category consolidation.
-		'/category/linkedin-growth/'                                  => '/category/youtube-growth/',
-		'/category/self-growth/'                                      => '/category/blogging/',
-		'/category/instagram/'                                        => '/category/youtube-growth/',
-		'/category/uncategorized/'                                    => '/category/blogging/',
-		'/category/affiliate-marketing/'                              => '/category/make-money-online/',
-		'/category/x-twitter/'                                        => '/category/youtube-growth/',
-		'/category/passive-income/'                                   => '/category/make-money-online/',
-		'/category/tech-reviews/'                                     => '/category/tech-ai/',
-		'/category/ai-tools/'                                         => '/category/tech-ai/',
-		'/category/technology/'                                       => '/category/tech-ai/',
-		'/category/finance-wealth/'                                   => '/category/finance/',
-		'/category/online-money/'                                     => '/category/make-money-online/',
+		'/sample-page/'            => '/',
+		'/category/self-growth/'   => '/category/blogging/',
+		'/category/uncategorized/' => '/category/blogging/',
 	);
+}
+
+/**
+ * Paths retired on 2026-12-11 (AdSense low-value-content review): 26 general articles, their old
+ * aliases and the categories they left empty. Answered with 410 Gone. The post list lives in
+ * tools/content-remediation/retired-posts.json; .htaccess carries the same rules.
+ */
+function tbt_retired_path_pattern() {
+	static $re = null;
+	if ( null !== $re ) {
+		return $re;
+	}
+	$file  = ABSPATH . 'tools/content-remediation/retired-posts.json';
+	$data  = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : array();
+	$slugs = array_merge(
+		array_column( $data['posts'] ?? array(), 'slug' ),
+		array(
+			'how-to-start-a-tech-finance-blog-2024',
+			'best-passive-income-ideas-2024',
+			'top-7-ai-tools-to-make-money-online-2024',
+			'high-yield-savings-accounts-vs-index-funds-2024',
+			'high-income-digital-skills-to-learn-2024',
+			'dividend-growth-investing-passive-income-portfolio-2024',
+			'best-password-managers-1password-bitwarden-dashlane-2024',
+			'n8n-vs-make-vs-zapier-ai-automation-comparison-2024',
+			'best-vpn-services-nordvpn-expressvpn-surfshark-2024',
+			'highest-cpc-niches-for-google-adsense',
+			'create-sell-digital-products-online-with-ai',
+			'best-web-hosting-for-wordpress-speed-tests',
+			'no-code-ai-automation-agency-blueprint',
+			'best-ai-seo-tools-to-rank-on-google',
+			'how-to-grow-your-audience-on-x-twitter',
+			'faceless-youtube-channel-with-ai-blueprint',
+		)
+	);
+	$cats = array_merge(
+		$data['retired_categories'] ?? array(),
+		array( 'linkedin-growth', 'instagram', 'x-twitter', 'affiliate-marketing', 'passive-income', 'online-money', 'tech-reviews', 'ai-tools', 'technology', 'finance-wealth' )
+	);
+	$q  = static function ( array $list ) {
+		return implode( '|', array_map( static function ( $x ) { return preg_quote( $x, '#' ); }, $list ) );
+	};
+	$re = '#^/(?:(?:' . $q( $slugs ) . ')|category/(?:' . $q( $cats ) . '))(?:/.*)?$#';
+	return $re;
 }
 
 add_action(
 	'template_redirect',
 	static function () {
+		$path = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_PATH ) : '';
+		$path = trailingslashit( '/' . ltrim( $path, '/' ) );
+
+		// Retired articles and categories, and any category archive left without published posts
+		// (WordPress would otherwise answer 200 with "nothing found").
+		$empty_category = is_category() && ! have_posts();
+		if ( $empty_category || ( ( is_404() || is_category() ) && preg_match( tbt_retired_path_pattern(), $path ) ) ) {
+			global $wp_query;
+			$wp_query->set_404();
+			status_header( 410 );
+			nocache_headers();
+			return; // The theme's 404 template renders, with a 410 status.
+		}
+
 		if ( ! is_404() ) {
 			return;
 		}
-		$path = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_PATH ) : '';
-		$path = trailingslashit( '/' . ltrim( $path, '/' ) );
-		$map  = tbt_legacy_redirect_map();
+		$map = tbt_legacy_redirect_map();
 		if ( isset( $map[ $path ] ) ) {
 			wp_safe_redirect( home_url( $map[ $path ] ), 301 );
 			exit;

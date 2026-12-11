@@ -1,0 +1,12 @@
+{
+    "id": 76,
+    "title": null,
+    "excerpt": null,
+    "edits": [
+        {
+            "find": "</a>; if you are preparing your own site, the <a href=\"https://topblogtech.com/getting-google-adsense-approval-fast/\">AdSense publisher checklist</a> covers the rest.</p>",
+            "replace": "</a>, together with the other checks I made before applying.</p>",
+            "reason": "Retired article (drafted 2026-12 after AdSense low-value-content review); link replaced with a first-hand article on this site."
+        }
+    ]
+}

@@ -1,0 +1,115 @@
+{
+    "note": "Posts unpublished (set to draft) on 2026-12-11 after Google AdSense rejected the site for low-value content: general summaries of public information on saturated topics, no first-hand experience. Kept in the database so they can be rewritten from real use and republished. Their URLs (and old aliases) return 410 Gone via .htaccess and topblogtech-core.php.",
+    "retired_categories": [
+        "make-money-online",
+        "tech-ai",
+        "finance",
+        "youtube-growth"
+    ],
+    "posts": [
+        {
+            "id": 6,
+            "slug": "how-to-start-a-tech-finance-blog-modern"
+        },
+        {
+            "id": 7,
+            "slug": "top-5-realistic-ways-to-earn-money-online"
+        },
+        {
+            "id": 14,
+            "slug": "youtube-algorithm-secrets-to-get-more-views"
+        },
+        {
+            "id": 16,
+            "slug": "getting-google-adsense-approval-fast"
+        },
+        {
+            "id": 19,
+            "slug": "best-passive-income-ideas-modern"
+        },
+        {
+            "id": 20,
+            "slug": "creating-multiple-streams-of-income-online"
+        },
+        {
+            "id": 27,
+            "slug": "how-to-grow-your-audience-on-x-com"
+        },
+        {
+            "id": 28,
+            "slug": "top-7-ai-tools-to-make-money-online-modern"
+        },
+        {
+            "id": 30,
+            "slug": "affiliate-marketing-for-beginners-blueprint"
+        },
+        {
+            "id": 32,
+            "slug": "how-to-build-a-high-rpm-faceless-youtube-channel-ai"
+        },
+        {
+            "id": 34,
+            "slug": "top-highest-cpc-niches-google-adsense-blogging"
+        },
+        {
+            "id": 36,
+            "slug": "how-to-start-ai-automation-agency-aaa-blueprint"
+        },
+        {
+            "id": 38,
+            "slug": "best-web-hosting-wordpress-speed-tests-comparison"
+        },
+        {
+            "id": 40,
+            "slug": "best-ai-seo-tools-rank-google-tested"
+        },
+        {
+            "id": 42,
+            "slug": "create-sell-digital-products-online-ai-blueprint"
+        },
+        {
+            "id": 44,
+            "slug": "high-yield-savings-accounts-vs-index-funds-modern"
+        },
+        {
+            "id": 46,
+            "slug": "high-income-digital-skills-to-learn-modern"
+        },
+        {
+            "id": 48,
+            "slug": "automated-crypto-trading-bots-beginners-guide"
+        },
+        {
+            "id": 50,
+            "slug": "technical-seo-checklist-pass-core-web-vitals"
+        },
+        {
+            "id": 52,
+            "slug": "build-launch-micro-saas-nocode-guide"
+        },
+        {
+            "id": 54,
+            "slug": "build-monetize-paid-newsletter-guide"
+        },
+        {
+            "id": 56,
+            "slug": "best-ai-coding-assistants-cursor-copilot-claude"
+        },
+        {
+            "id": 58,
+            "slug": "dividend-growth-investing-passive-income-portfolio-modern"
+        },
+        {
+            "id": 60,
+            "slug": "best-password-managers-1password-bitwarden-dashlane-modern"
+        },
+        {
+            "id": 62,
+            "slug": "n8n-vs-make-vs-zapier-ai-automation-comparison-modern"
+        },
+        {
+            "id": 64,
+            "slug": "best-vpn-services-nordvpn-expressvpn-surfshark-modern"
+        }
+    ]
+}

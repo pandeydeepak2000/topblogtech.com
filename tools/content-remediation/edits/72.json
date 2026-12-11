@@ -1,0 +1,12 @@
+{
+    "id": 72,
+    "title": null,
+    "excerpt": null,
+    "edits": [
+        {
+            "find": " If you want the broader picture of on-page technical checks, see the <a href=\"https://topblogtech.com/technical-seo-checklist-pass-core-web-vitals/\">technical SEO checklist</a>.</p>",
+            "replace": " If you are also changing URLs, read <a href=\"https://topblogtech.com/wordpress-301-redirects-changed-slugs-categories/\">how I redirected 28 old URLs without breaking links</a>, since a redirect and a canonical tag must point to the same address.</p>",
+            "reason": "Retired article (drafted 2026-12 after AdSense low-value-content review); link replaced with a first-hand article on this site."
+        }
+    ]
+}

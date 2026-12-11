@@ -17,7 +17,7 @@ $home_url = home_url( '/' );
 <header class="tbt-header" id="tbt-site-header">
 	<div class="tbt-header-inner">
 		<div class="tbt-brand">
-			<a href="<?php echo esc_url( $home_url ); ?>" class="tbt-logo-link" title="TopBlogTech - Learn | Grow | Earn">
+			<a href="<?php echo esc_url( $home_url ); ?>" class="tbt-logo-link" title="TopBlogTech home">
 				<picture>
 					<source type="image/webp" srcset="<?php echo esc_url( home_url( '/wp-content/uploads/topblogtech-nav-logo-132h.webp' ) ); ?>">
 					<img src="<?php echo esc_url( home_url( '/wp-content/uploads/topblogtech-nav-logo-132h.png' ) ); ?>" alt="TopBlogTech" class="tbt-logo-img" width="223" height="132" fetchpriority="high" decoding="async" />
@@ -28,18 +28,16 @@ $home_url = home_url( '/' );
 		<nav class="tbt-nav" id="tbt-main-nav" aria-label="Main Navigation">
 			<ul class="tbt-nav-list">
 				<li><a href="<?php echo esc_url( $home_url ); ?>" class="tbt-nav-item">Home</a></li>
-				<li><a href="<?php echo esc_url( $home_url . 'category/blogging/' ); ?>" class="tbt-nav-item">Blogging</a></li>
-				<li><a href="<?php echo esc_url( $home_url . 'category/make-money-online/' ); ?>" class="tbt-nav-item">Online Money</a></li>
-				<li><a href="<?php echo esc_url( $home_url . 'category/youtube-growth/' ); ?>" class="tbt-nav-item">YouTube</a></li>
-				<li><a href="<?php echo esc_url( $home_url . 'category/google-adsense/' ); ?>" class="tbt-nav-item">Google AdSense</a></li>
-				<li><a href="<?php echo esc_url( $home_url . 'category/tech-ai/' ); ?>" class="tbt-nav-item">Tech &amp; AI</a></li>
-				<li><a href="<?php echo esc_url( $home_url . 'category/finance/' ); ?>" class="tbt-nav-item">Finance</a></li>
+				<li><a href="<?php echo esc_url( $home_url . 'category/blogging/' ); ?>" class="tbt-nav-item">WordPress Fixes</a></li>
+				<li><a href="<?php echo esc_url( $home_url . 'category/google-adsense/' ); ?>" class="tbt-nav-item">AdSense</a></li>
+				<li><a href="<?php echo esc_url( $home_url . 'about-us/' ); ?>" class="tbt-nav-item">About</a></li>
+				<li><a href="<?php echo esc_url( $home_url . 'contact-us/' ); ?>" class="tbt-nav-item">Contact</a></li>
 			</ul>
 		</nav>
 
 		<div class="tbt-header-actions">
-			<a href="<?php echo esc_url( $home_url . 'how-to-start-a-tech-finance-blog-modern/' ); ?>" class="tbt-btn-cta">
-				<span>Featured Guide</span> 🚀
+			<a href="<?php echo esc_url( $home_url . 'adsense-readiness-audit-case-study/' ); ?>" class="tbt-btn-cta">
+				<span>Start Here</span> 🔧
 			</a>
 			<button class="tbt-mobile-toggle" id="tbt-menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false" onclick="var h=document.getElementById('tbt-site-header');var o=h.classList.toggle('tbt-mobile-open');this.setAttribute('aria-expanded',o);">
 				<span class="tbt-bar"></span>

@@ -1,0 +1,12 @@
+{
+    "id": 82,
+    "title": null,
+    "excerpt": null,
+    "edits": [
+        {
+            "find": "an old link on someone else's site can keep sending readers for years.</p>",
+            "replace": "an old link on someone else's site can keep sending readers for years, as long as the page it points to still exists.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading {\"level\":2} -->\n<h2 class=\"wp-block-heading\">Update: when there is nothing to redirect to</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>In December 2026 I removed 26 older, general articles from this blog, including the ones whose renamed addresses appear in the examples above. They summarised public information without first-hand experience, and Google AdSense rejected the site for low-value content. Those addresses no longer redirect: there is no page on the site that answers the same question, and Google treats a redirect from a removed article to the homepage or an unrelated page as a soft 404. Instead the server now answers <code>410 Gone</code>, one rule for all of them, placed before the redirect rules so an old <code>-2024</code> address does not first redirect to a page that no longer exists:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:code -->\n<pre class=\"wp-block-code\"><code>RewriteRule ^(best-passive-income-ideas-modern|best-passive-income-ideas-2024|...)/?$ - [G,L]</code></pre>\n<!-- /wp:code -->\n\n<!-- wp:paragraph -->\n<p>A <code>301</code> is for content that moved; <code>410</code> is for content that is gone on purpose. Google handles <code>404</code> and <code>410</code> in much the same way, but <code>410</code> states the intent plainly, and unlike a redirect it does not pretend another page is the answer.</p>",
+            "reason": "Article examples now return 410 instead of redirecting; first-hand update explaining why."
+        }
+    ]
+}

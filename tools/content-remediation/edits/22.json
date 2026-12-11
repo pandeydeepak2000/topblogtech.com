@@ -40,5 +40,22 @@
             "replace": "The site shows ads through Google AdSense; the ads are selected and served by Google, and advertisers have no say over what we publish. The site does not contain affiliate links.",
             "reason": "Google AdSense code added to the site on 2026-11-30 (AdSense Required content policy)"
         }
+    ],
+    "edits_r4": [
+        {
+            "find": "is an independent digital technology publication founded and authored by <strong>Deepak Pandey</strong>, a software developer and web practitioner based in India. The site provides clear, evidence-based blueprints on technical SEO, site speed optimization, WordPress architecture, Google AdSense best practices, and digital publishing workflows.</p>",
+            "replace": "is an independent blog written by <strong>Deepak Pandey</strong>, a software developer based in India. It documents real problems found and fixed on this WordPress site, with the commands, code and before/after checks used, so you can repeat them on your own site.</p>",
+            "reason": "Site refocused on first-hand WordPress fixes (2026-12)."
+        },
+        {
+            "find": "<p>Unlike large media networks that rely on generic rewritten press releases, every guide on TopBlogTech is researched from official and published documentation (such as Google Search Central, MDN Web Docs, RFC specifications, and W3C standards) and independent published sources, which are linked in the text. Guides are reviewed and updated when the underlying products, policies or prices change. TopBlogTech does not run a testing lab or publish its own benchmarks; where a guide mentions performance figures, it cites the source.</p>",
+            "replace": "<p>Every article here starts from a problem on this site: what was wrong, how it was found, the exact fix, and how the fix was checked. Where an article relies on documentation (such as Google Search Central, MDN Web Docs or the WordPress developer handbook), it links to it. Figures in the articles are measured on this site and say how they were measured.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>In December 2026 I removed 26 older, general articles on online income, personal finance, YouTube growth and software comparisons. They summarised public information without first-hand experience, so they did not meet the standard above.</p>",
+            "reason": "Honest description of how articles are made after pruning."
+        },
+        {
+            "find": "<li><strong>Blogging Architecture &amp; Web Hosting:</strong> Choosing hosting, understanding TTFB and caching, and WordPress infrastructure.</li>\n<li><strong>Search Engine Optimization:</strong> Technical SEO audits, passing Core Web Vitals (LCP, INP, CLS), structured data schema, and crawl diagnostics.</li>\n<li><strong>Creator Workflows &amp; Video Strategy:</strong> Algorithmic distribution mechanics for YouTube and creator monetization frameworks.</li>\n<li><strong>Google AdSense &amp; Publisher Monetization:</strong> Policy compliance checklists, invalid traffic defense, high-value content guidelines, and sustainable advertising practices.</li>\n<li><strong>Digital Tools &amp; Automation:</strong> Workflow comparison of developer tools, AI coding assistants, and open-source automation platforms.</li>\n<li><strong>Personal Finance for Creators:</strong> Cash reserves, high-yield savings accounts, and long-term dividend growth concepts.</li>",
+            "replace": "<li><strong>WordPress troubleshooting:</strong> broken post content, database clean-up and theme or plugin side effects.</li>\n<li><strong>Technical SEO:</strong> duplicate canonical and robots tags, redirects for changed URLs, sitemaps and crawl checks.</li>\n<li><strong>Speed and mobile layout:</strong> page weight, unused CSS and JavaScript, and horizontal scrolling on phones.</li>\n<li><strong>Security and email:</strong> exposed backup files, Cloudflare caching, and MX, SPF, DKIM and DMARC for a blog's contact address.</li>\n<li><strong>Google AdSense readiness:</strong> what this site changed before applying, and what the review said.</li>",
+            "reason": "Topic list matches the articles that remain."
+        }
     ]
 }

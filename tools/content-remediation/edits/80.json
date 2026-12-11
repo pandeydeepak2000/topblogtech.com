@@ -1,0 +1,12 @@
+{
+    "id": 80,
+    "title": null,
+    "excerpt": null,
+    "edits": [
+        {
+            "find": "<p>For the server side of speed, see <a href=\"https://topblogtech.com/best-web-hosting-wordpress-speed-tests-comparison/\">how hosting affects TTFB</a>, and for the broader list of checks, the <a href=\"https://topblogtech.com/technical-seo-checklist-pass-core-web-vitals/\">technical SEO and Core Web Vitals checklist</a>. All of the fixes",
+            "replace": "<p>If your pages also scroll sideways on phones, see <a href=\"https://topblogtech.com/fix-wordpress-mobile-horizontal-scroll/\">how to find the element causing horizontal scroll</a>. All of the fixes",
+            "reason": "Retired article (drafted 2026-12 after AdSense low-value-content review); link replaced with a first-hand article on this site."
+        }
+    ]
+}

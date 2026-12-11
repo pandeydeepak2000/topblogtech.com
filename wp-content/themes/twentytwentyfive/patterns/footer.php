@@ -41,30 +41,26 @@ $home_url = home_url( '/' );
 						<img src="<?php echo esc_url( home_url( '/wp-content/uploads/topblogtech-nav-logo-108h.png' ) ); ?>" alt="TopBlogTech home" class="tbt-footer-logo" width="183" height="108" loading="lazy" decoding="async" />
 					</picture>
 				</a>
-				<p class="tbt-footer-tagline"><strong>TopBlogTech.com</strong> is an independent blog with research-based guides on blogging, SEO, website monetization, creator tools and personal finance basics.</p>
+				<p class="tbt-footer-tagline"><strong>TopBlogTech.com</strong> is an independent blog by Deepak Pandey documenting real WordPress problems found and fixed on this site, step by step.</p>
 			</div>
 
 			<!-- Col 2: Core Niches -->
 			<div class="tbt-footer-col">
 				<h2 class="tbt-footer-heading">Topics</h2>
 				<ul class="tbt-footer-links">
-					<li><a href="<?php echo esc_url( $home_url . 'category/blogging/' ); ?>">Blogging Mastery</a></li>
-					<li><a href="<?php echo esc_url( $home_url . 'category/make-money-online/' ); ?>">Online Money Models</a></li>
-					<li><a href="<?php echo esc_url( $home_url . 'category/youtube-growth/' ); ?>">YouTube &amp; Social</a></li>
-					<li><a href="<?php echo esc_url( $home_url . 'category/google-adsense/' ); ?>">Google AdSense</a></li>
-					<li><a href="<?php echo esc_url( $home_url . 'category/tech-ai/' ); ?>">Tech &amp; AI Tools</a></li>
-					<li><a href="<?php echo esc_url( $home_url . 'category/finance/' ); ?>">Finance &amp; Wealth</a></li>
+					<li><a href="<?php echo esc_url( $home_url . 'category/blogging/' ); ?>">WordPress Fixes</a></li>
+					<li><a href="<?php echo esc_url( $home_url . 'category/google-adsense/' ); ?>">AdSense Readiness</a></li>
 				</ul>
 			</div>
 
-			<!-- Col 3: Popular Guides -->
+			<!-- Col 3: Start Here -->
 			<div class="tbt-footer-col">
-				<h2 class="tbt-footer-heading">Popular Guides</h2>
+				<h2 class="tbt-footer-heading">Start Here</h2>
 				<ul class="tbt-footer-links">
-					<li><a href="<?php echo esc_url( $home_url . 'how-to-start-a-tech-finance-blog-modern/' ); ?>">Start a Tech &amp; Finance Blog</a></li>
-					<li><a href="<?php echo esc_url( $home_url . 'top-5-realistic-ways-to-earn-money-online/' ); ?>">Realistic Ways to Earn Online</a></li>
-					<li><a href="<?php echo esc_url( $home_url . 'youtube-algorithm-secrets-to-get-more-views/' ); ?>">YouTube Algorithm Mechanics</a></li>
-					<li><a href="<?php echo esc_url( $home_url . 'getting-google-adsense-approval-fast/' ); ?>">AdSense Eligibility Checklist</a></li>
+					<li><a href="<?php echo esc_url( $home_url . 'adsense-readiness-audit-case-study/' ); ?>">What I Fixed Before Applying for AdSense</a></li>
+					<li><a href="<?php echo esc_url( $home_url . 'wordpress-posts-showing-backslash-n-fix/' ); ?>">Posts Showing Literal \n Text</a></li>
+					<li><a href="<?php echo esc_url( $home_url . 'find-block-exposed-wordpress-backup-files/' ); ?>">Find Exposed Backup Files</a></li>
+					<li><a href="<?php echo esc_url( $home_url . 'reduce-wordpress-page-weight-unused-css-js/' ); ?>">Cut Page Weight From 130 KB to 79 KB</a></li>
 				</ul>
 			</div>
 

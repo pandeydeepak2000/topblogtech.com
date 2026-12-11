@@ -1,0 +1,12 @@
+{
+    "id": 78,
+    "title": null,
+    "excerpt": null,
+    "edits": [
+        {
+            "find": " For other page-experience checks, see the <a href=\"https://topblogtech.com/technical-seo-checklist-pass-core-web-vitals/\">technical SEO and Core Web Vitals checklist</a>.</p>",
+            "replace": " For another page-experience fix on the same site, see <a href=\"https://topblogtech.com/reduce-wordpress-page-weight-unused-css-js/\">how I cut an article from 130 KB to 79 KB by removing files it never needed</a>.</p>",
+            "reason": "Retired article (drafted 2026-12 after AdSense low-value-content review); link replaced with a first-hand article on this site."
+        }
+    ]
+}

@@ -108,40 +108,21 @@ RewriteEngine On
 RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 RewriteBase /
 
-# 301 Permanent Redirects: Legacy -2024 Slugs to Modern Canonical URLs & Deprecated Pages
+# 410 Gone: 26 general articles retired 2026-12-11 (AdSense low-value-content review), their old
+# -2024 / mistyped aliases, and the categories left empty. List: tools/content-remediation/retired-posts.json.
+# Kept before the 301s so an alias never redirects to a page that no longer exists.
+RewriteRule ^(how-to-start-a-tech-finance-blog-modern|top-5-realistic-ways-to-earn-money-online|youtube-algorithm-secrets-to-get-more-views|getting-google-adsense-approval-fast|best-passive-income-ideas-modern|creating-multiple-streams-of-income-online)(/.*)?$ - [G,L]
+RewriteRule ^(how-to-grow-your-audience-on-x-com|top-7-ai-tools-to-make-money-online-modern|affiliate-marketing-for-beginners-blueprint|how-to-build-a-high-rpm-faceless-youtube-channel-ai|top-highest-cpc-niches-google-adsense-blogging|how-to-start-ai-automation-agency-aaa-blueprint)(/.*)?$ - [G,L]
+RewriteRule ^(best-web-hosting-wordpress-speed-tests-comparison|best-ai-seo-tools-rank-google-tested|create-sell-digital-products-online-ai-blueprint|high-yield-savings-accounts-vs-index-funds-modern|high-income-digital-skills-to-learn-modern|automated-crypto-trading-bots-beginners-guide)(/.*)?$ - [G,L]
+RewriteRule ^(technical-seo-checklist-pass-core-web-vitals|build-launch-micro-saas-nocode-guide|build-monetize-paid-newsletter-guide|best-ai-coding-assistants-cursor-copilot-claude|dividend-growth-investing-passive-income-portfolio-modern|best-password-managers-1password-bitwarden-dashlane-modern)(/.*)?$ - [G,L]
+RewriteRule ^(n8n-vs-make-vs-zapier-ai-automation-comparison-modern|best-vpn-services-nordvpn-expressvpn-surfshark-modern|how-to-start-a-tech-finance-blog-2024|best-passive-income-ideas-2024|top-7-ai-tools-to-make-money-online-2024|high-yield-savings-accounts-vs-index-funds-2024)(/.*)?$ - [G,L]
+RewriteRule ^(high-income-digital-skills-to-learn-2024|dividend-growth-investing-passive-income-portfolio-2024|best-password-managers-1password-bitwarden-dashlane-2024|n8n-vs-make-vs-zapier-ai-automation-comparison-2024|best-vpn-services-nordvpn-expressvpn-surfshark-2024|highest-cpc-niches-for-google-adsense)(/.*)?$ - [G,L]
+RewriteRule ^(create-sell-digital-products-online-with-ai|best-web-hosting-for-wordpress-speed-tests|no-code-ai-automation-agency-blueprint|best-ai-seo-tools-to-rank-on-google|how-to-grow-your-audience-on-x-twitter|faceless-youtube-channel-with-ai-blueprint)(/.*)?$ - [G,L]
+RewriteRule ^category/(make-money-online|tech-ai|finance|youtube-growth|linkedin-growth|instagram|x-twitter|affiliate-marketing|passive-income|online-money|tech-reviews|ai-tools|technology|finance-wealth)(/.*)?$ - [G,L]
+
+# 301 Permanent Redirects
 RewriteRule ^sample-page/?$ https://topblogtech.com/ [R=301,L]
-RewriteRule ^how-to-start-a-tech-finance-blog-2024/?$ https://topblogtech.com/how-to-start-a-tech-finance-blog-modern/ [R=301,L]
-RewriteRule ^best-passive-income-ideas-2024/?$ https://topblogtech.com/best-passive-income-ideas-modern/ [R=301,L]
-RewriteRule ^top-7-ai-tools-to-make-money-online-2024/?$ https://topblogtech.com/top-7-ai-tools-to-make-money-online-modern/ [R=301,L]
-RewriteRule ^high-yield-savings-accounts-vs-index-funds-2024/?$ https://topblogtech.com/high-yield-savings-accounts-vs-index-funds-modern/ [R=301,L]
-RewriteRule ^high-income-digital-skills-to-learn-2024/?$ https://topblogtech.com/high-income-digital-skills-to-learn-modern/ [R=301,L]
-RewriteRule ^dividend-growth-investing-passive-income-portfolio-2024/?$ https://topblogtech.com/dividend-growth-investing-passive-income-portfolio-modern/ [R=301,L]
-RewriteRule ^best-password-managers-1password-bitwarden-dashlane-2024/?$ https://topblogtech.com/best-password-managers-1password-bitwarden-dashlane-modern/ [R=301,L]
-RewriteRule ^n8n-vs-make-vs-zapier-ai-automation-comparison-2024/?$ https://topblogtech.com/n8n-vs-make-vs-zapier-ai-automation-comparison-modern/ [R=301,L]
-RewriteRule ^best-vpn-services-nordvpn-expressvpn-surfshark-2024/?$ https://topblogtech.com/best-vpn-services-nordvpn-expressvpn-surfshark-modern/ [R=301,L]
-
-# 301: wrong slugs that were linked from articles (returned 404 until 2026-11-18)
-RewriteRule ^highest-cpc-niches-for-google-adsense/?$ https://topblogtech.com/top-highest-cpc-niches-google-adsense-blogging/ [R=301,L]
-RewriteRule ^create-sell-digital-products-online-with-ai/?$ https://topblogtech.com/create-sell-digital-products-online-ai-blueprint/ [R=301,L]
-RewriteRule ^best-web-hosting-for-wordpress-speed-tests/?$ https://topblogtech.com/best-web-hosting-wordpress-speed-tests-comparison/ [R=301,L]
-RewriteRule ^no-code-ai-automation-agency-blueprint/?$ https://topblogtech.com/how-to-start-ai-automation-agency-aaa-blueprint/ [R=301,L]
-RewriteRule ^best-ai-seo-tools-to-rank-on-google/?$ https://topblogtech.com/best-ai-seo-tools-rank-google-tested/ [R=301,L]
-RewriteRule ^how-to-grow-your-audience-on-x-twitter/?$ https://topblogtech.com/how-to-grow-your-audience-on-x-com/ [R=301,L]
-RewriteRule ^faceless-youtube-channel-with-ai-blueprint/?$ https://topblogtech.com/how-to-build-a-high-rpm-faceless-youtube-channel-ai/ [R=301,L]
-
-# 301 Permanent Redirects: Category Consolidation (18 down to 6)
-RewriteRule ^category/linkedin-growth/?$ https://topblogtech.com/category/youtube-growth/ [R=301,L]
-RewriteRule ^category/self-growth/?$ https://topblogtech.com/category/blogging/ [R=301,L]
-RewriteRule ^category/instagram/?$ https://topblogtech.com/category/youtube-growth/ [R=301,L]
-RewriteRule ^category/uncategorized/?$ https://topblogtech.com/category/blogging/ [R=301,L]
-RewriteRule ^category/affiliate-marketing/?$ https://topblogtech.com/category/make-money-online/ [R=301,L]
-RewriteRule ^category/x-twitter/?$ https://topblogtech.com/category/youtube-growth/ [R=301,L]
-RewriteRule ^category/passive-income/?$ https://topblogtech.com/category/make-money-online/ [R=301,L]
-RewriteRule ^category/tech-reviews/?$ https://topblogtech.com/category/tech-ai/ [R=301,L]
-RewriteRule ^category/ai-tools/?$ https://topblogtech.com/category/tech-ai/ [R=301,L]
-RewriteRule ^category/technology/?$ https://topblogtech.com/category/tech-ai/ [R=301,L]
-RewriteRule ^category/finance-wealth/?$ https://topblogtech.com/category/finance/ [R=301,L]
-RewriteRule ^category/online-money/?$ https://topblogtech.com/category/make-money-online/ [R=301,L]
+RewriteRule ^category/(self-growth|uncategorized)/?$ https://topblogtech.com/category/blogging/ [R=301,L]
 
 RewriteRule ^index\.php$ - [L]
 RewriteCond %{REQUEST_FILENAME} !-f

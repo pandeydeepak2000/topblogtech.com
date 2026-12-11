@@ -12,6 +12,9 @@
  *   --skip-site         only process posts/pages, skip site options / category cleanup
  *   --flush-caches      only flush object cache, SiteSEO sitemap cache and SpeedyCache, then exit
  *
+ *   Retired posts (retired-posts.json): published posts whose ID and slug match are set to
+ *   draft (content kept; --rollback republishes them). Category and tag counts are recounted.
+ *
  *   Category clean-up: deletes listed legacy categories with no published posts
  *   (incl. online-money, superseded by make-money-online) and recounts stale category counts.
  *
@@ -72,6 +75,17 @@ function tbt_flush_caches() {
 	tbt_out( 'Also purge Cloudflare: dashboard > Caching > Configuration > Purge Everything.' );
 }
 
+/** Recount every category and tag from published posts (after posts change status). */
+function tbt_recount_terms() {
+	foreach ( array( 'category', 'post_tag' ) as $tax ) {
+		$tt = get_terms( array( 'taxonomy' => $tax, 'hide_empty' => false, 'fields' => 'tt_ids' ) );
+		if ( $tt && ! is_wp_error( $tt ) ) {
+			wp_update_term_count_now( $tt, $tax );
+		}
+	}
+	tbt_out( '  recounted all categories and tags' );
+}
+
 if ( isset( $opts['flush-caches'] ) ) {
 	tbt_flush_caches();
 	exit( 0 );
@@ -85,7 +99,7 @@ tbt_out( 'Site: ' . home_url() . ' | DB: ' . DB_NAME . ' | prefix: ' . $wpdb->pr
  * ----------------------------------------------------------------------- */
 if ( isset( $opts['rollback'] ) ) {
 	$b = json_decode( (string) file_get_contents( $opts['rollback'] ), true );
-	if ( ! is_array( $b ) || ( empty( $b['posts'] ) && empty( $b['created_posts'] ) && empty( $b['options'] ) ) ) {
+	if ( ! is_array( $b ) || ( empty( $b['posts'] ) && empty( $b['created_posts'] ) && empty( $b['options'] ) && empty( $b['retired_posts'] ) && empty( $b['renamed_terms'] ) ) ) {
 		fwrite( STDERR, "Invalid backup file\n" );
 		exit( 2 );
 	}
@@ -136,6 +150,24 @@ if ( isset( $opts['rollback'] ) ) {
 			wp_insert_term( $t['name'], 'category', array( 'slug' => $t['slug'], 'description' => $t['description'] ) );
 		}
 	}
+	foreach ( ( $b['renamed_terms'] ?? array() ) as $t ) {
+		tbt_out( "rename category {$t['slug']} back to \"{$t['name']}\"" );
+		$term = get_term_by( 'slug', $t['slug'], 'category' );
+		if ( $apply && $term ) {
+			wp_update_term( $term->term_id, 'category', array( 'name' => $t['name'], 'description' => $t['description'] ) );
+		}
+	}
+	foreach ( ( $b['retired_posts'] ?? array() ) as $rid ) {
+		tbt_out( "republish retired post $rid" );
+		if ( $apply ) {
+			$wpdb->update( $wpdb->posts, array( 'post_status' => 'publish' ), array( 'ID' => (int) $rid, 'post_status' => 'draft' ) );
+			clean_post_cache( (int) $rid );
+		}
+	}
+	if ( $apply && ! empty( $b['retired_posts'] ) ) {
+		tbt_recount_terms();
+		tbt_out( 'NOTE: retired URLs still return 410 until their rules are removed from .htaccess and retired-posts.json.' );
+	}
 	tbt_out( $apply ? 'Rollback applied.' : 'Dry run — add --apply to restore.' );
 	exit( 0 );
 }
@@ -155,9 +187,39 @@ $backup  = array(
 	'posts'   => array(),
 	'options' => array(),
 	'deleted_terms' => array(),
+	'retired_posts' => array(),
+	'renamed_terms' => array(),
 );
 $changes = array();
 $blocked = array();
+
+/* --------------------------------------------------------------------------
+ * Retired posts (retired-posts.json): unpublish, keep content. Matched by ID *and* slug.
+ * ----------------------------------------------------------------------- */
+$retire = array();
+$rf     = __DIR__ . '/retired-posts.json';
+if ( ! $only && is_file( $rf ) ) {
+	$rdata = json_decode( (string) file_get_contents( $rf ), true );
+	if ( ! is_array( $rdata ) || empty( $rdata['posts'] ) ) {
+		$blocked[] = 'retired-posts.json (invalid)';
+	} else {
+		foreach ( $rdata['posts'] as $r ) {
+			$row = $wpdb->get_row( $wpdb->prepare( "SELECT ID, post_name, post_status, post_type FROM {$wpdb->posts} WHERE ID=%d", (int) $r['id'] ), ARRAY_A );
+			if ( ! $row || 'post' !== $row['post_type'] || $row['post_name'] !== $r['slug'] ) {
+				tbt_out( "  retire {$r['id']} {$r['slug']}: not found or slug differs — skipped" );
+				continue;
+			}
+			if ( 'publish' !== $row['post_status'] ) {
+				tbt_out( "  retire {$r['id']} {$r['slug']}: already {$row['post_status']}" );
+				continue;
+			}
+			$retire[] = (int) $r['id'];
+			tbt_out( "  retire {$r['id']} {$r['slug']}: publish -> draft" );
+		}
+	}
+	$ids = array_values( array_diff( $ids, $retire ) );
+	$backup['retired_posts'] = $retire;
+}
 
 foreach ( $ids as $id ) {
 	$p = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->posts} WHERE ID=%d", $id ), ARRAY_A );
@@ -245,6 +307,7 @@ foreach ( $ids as $id ) {
  * Site options & taxonomy cleanup
  * ----------------------------------------------------------------------- */
 $opt_changes  = array();
+$term_rename  = null;
 $terms_to_del = array();
 $count_fix    = array();
 
@@ -258,8 +321,8 @@ if ( ! isset( $opts['skip-site'] ) && ! $only ) {
 	$titles = get_option( 'siteseo_titles_option_name', array() );
 	if ( is_array( $titles ) ) {
 		$new                              = $titles;
-		$new['titles_home_site_title']    = 'TopBlogTech – Practical Guides to Blogging, SEO, Online Income & Tech Tools';
-		$new['titles_home_site_desc']     = 'Research-based guides on blogging, SEO, Google AdSense, creator tools, online income and personal finance basics — written for beginners and updated when things change.';
+		$new['titles_home_site_title']    = 'TopBlogTech – WordPress Problems Found and Fixed, Step by Step';
+		$new['titles_home_site_desc']     = 'Hands-on notes from running a real WordPress blog: broken post content, duplicate SEO tags, redirects, page weight, mobile layout, contact email and AdSense readiness, with the exact commands and checks used.';
 		$new['titles_tax_titles']['post_tag']['noindex'] = 1; // 28 tags with 1–2 posts each = thin archives.
 		if ( $new !== $titles ) {
 			$opt_changes['siteseo_titles_option_name'] = $new;
@@ -281,6 +344,19 @@ if ( ! isset( $opts['skip-site'] ) && ! $only ) {
 	$blogging = get_term_by( 'slug', 'blogging', 'category' );
 	if ( $blogging && (int) get_option( 'default_category' ) !== (int) $blogging->term_id ) {
 		$opt_changes['default_category'] = (int) $blogging->term_id;
+	}
+
+	// Site refocused on first-hand WordPress fixes (2026-12): tagline and main category name.
+	$tagline = 'WordPress problems found and fixed, step by step';
+	if ( get_option( 'blogdescription' ) !== $tagline ) {
+		$opt_changes['blogdescription'] = $tagline;
+	}
+	$cat_name = 'WordPress Fixes';
+	$cat_desc = 'Real problems found on this WordPress site and how each one was fixed and checked.';
+	if ( $blogging && ( $blogging->name !== $cat_name || $blogging->description !== $cat_desc ) ) {
+		$term_rename = array( $blogging, $cat_name, $cat_desc );
+		$backup['renamed_terms'][] = array( 'slug' => 'blogging', 'name' => $blogging->name, 'description' => $blogging->description );
+		tbt_out( "  rename category blogging: \"{$blogging->name}\" -> \"$cat_name\"" );
 	}
 
 	// Published posts in a category (what visitors see on its archive page).
@@ -363,7 +439,7 @@ if ( ! isset( $opts['skip-site'] ) && ! $only ) {
 	}
 }
 
-tbt_out( sprintf( '== Summary: %d posts/pages to update, %d options, %d empty categories, %d category counts, %d new posts, %d blocked', count( $changes ), count( $opt_changes ), count( $terms_to_del ), count( $count_fix ), count( $new_posts ), count( $blocked ) ) );
+tbt_out( sprintf( '== Summary: %d posts to retire, %d category renames, %d posts/pages to update, %d options, %d empty categories, %d category counts, %d new posts, %d blocked', count( $retire ), $term_rename ? 1 : 0, count( $changes ), count( $opt_changes ), count( $terms_to_del ), count( $count_fix ), count( $new_posts ), count( $blocked ) ) );
 if ( $blocked ) {
 	tbt_out( '   BLOCKED (not written): ' . implode( '; ', $blocked ) );
 }
@@ -372,7 +448,7 @@ if ( ! $apply ) {
 	tbt_out( 'Dry run complete. Nothing was written.' );
 	exit( $blocked ? 1 : 0 );
 }
-if ( ! $changes && ! $opt_changes && ! $terms_to_del && ! $count_fix && ! $new_posts ) {
+if ( ! $retire && ! $term_rename && ! $changes && ! $opt_changes && ! $terms_to_del && ! $count_fix && ! $new_posts ) {
 	tbt_out( 'Nothing to do.' );
 	exit( 0 );
 }
@@ -414,7 +490,18 @@ foreach ( $terms_to_del as $t ) {
 	$r = wp_delete_term( $t->term_id, 'category' );
 	tbt_out( "  deleted category {$t->slug}: " . ( true === $r ? 'ok' : 'FAILED' ) );
 }
-if ( $count_fix ) {
+foreach ( $retire as $rid ) {
+	$ok = $wpdb->update( $wpdb->posts, array( 'post_status' => 'draft' ), array( 'ID' => $rid, 'post_status' => 'publish' ) );
+	clean_post_cache( $rid );
+	tbt_out( "  [$rid] " . ( false === $ok ? 'FAILED: ' . $wpdb->last_error : 'retired (draft)' ) );
+}
+if ( $term_rename ) {
+	$r = wp_update_term( $term_rename[0]->term_id, 'category', array( 'name' => $term_rename[1], 'description' => $term_rename[2] ) );
+	tbt_out( '  renamed category blogging: ' . ( is_wp_error( $r ) ? 'FAILED ' . $r->get_error_message() : 'ok' ) );
+}
+if ( $retire ) {
+	tbt_recount_terms();
+} elseif ( $count_fix ) {
 	wp_update_term_count_now( array_keys( $count_fix ), 'category' ); // also clears the term cache
 	tbt_out( '  recounted categories: ' . implode( ', ', wp_list_pluck( $count_fix, 0 ) ) );
 }
